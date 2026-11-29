@@ -413,13 +413,8 @@ body.lock{overflow:hidden}
 .au-demo{font-size:13px;color:var(--muted);margin:18px 0 0;padding-top:16px;border-top:1px solid var(--rule)}
 #au.m-login .au-only-signup,#au.m-reset .au-only-signup,#au.m-reset .au-only-login,#au.m-reset .au-mail,#au.m-reset .au-tabs,#au.m-forgot .au-only-signup,#au.m-forgot .au-pw,#au.m-forgot .au-only-login,#au.m-signup .au-only-login{display:none!important}
 .ap-saved{font-size:12.5px;color:var(--ok);opacity:0;transition:opacity .3s}.ap-saved.on{opacity:1}.ap-saved:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#2DB36F;margin-right:6px;vertical-align:middle}
-.file.busy small{color:var(--muted)}.file.review small{color:#9A6A0B}.file.wrong small{color:#B03A2E}
+.file.wrong small{color:#B03A2E}
 .file small{display:inline-flex;align-items:center;gap:6px}
-.ai{grid-column:1/-1;font-size:12.5px;line-height:1.5;padding:10px 14px;border-radius:10px;background:#F7F9FC;border:1px solid var(--rule);color:var(--text)}
-.ai p{margin:0}.ai p+ul,.ai ul+p{margin-top:6px}
-.ai ul{list-style:none;margin:6px 0 0;padding:0}.ai li{padding-left:18px;position:relative;margin:3px 0}
-.ai li:before{position:absolute;left:0;top:0;font-weight:600}.ai li.v:before{content:"✓";color:var(--ok)}.ai li.x:before{content:"!";color:#B03A2E;left:3px}
-.ai li b{display:inline;font-size:inherit;font-weight:500;color:var(--ink)}
 
 
 /* ===== multi-page additions ===== */

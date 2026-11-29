@@ -33,28 +33,20 @@
 <tr><td>You join the waitlist</td><td>Email address, your three answers, your consent</td><td>To tell you about the launch and learn what people need. Consent (Art. 6(1)(a)).</td></tr>
 <tr><td>You use the contact form</td><td>Name, email address, topic, message</td><td>To reply to you. Consent (Art. 6(1)(a)).</td></tr>
 <tr><td>You create an account</td><td>First and last name, email address, password. The password is stored only in encrypted (hashed) form.</td><td>To give you an account and keep your application private. Steps before a contract (Art. 6(1)(b)).</td></tr>
-<tr><td>You fill in the application</td><td>Name, email, phone, date of birth, address, both deposits, move dates, your landlords' names and email addresses, the new address, your answers and consents, your typed signature</td><td>To prepare your offer and show your case. Steps before a contract (Art. 6(1)(b)).</td></tr>
-<tr><td>You upload documents or photos</td><td>The file, and the check result: document type, whether it matches your application, and values read from it such as names, deposit and dates</td><td>To check your documents automatically. Steps before a contract (Art. 6(1)(b)). See section 5.</td></tr>
-<tr><td>You ask us to contact your landlords</td><td>Your landlords' names and email addresses, the amount, and when they signed and under which name</td><td>To get their agreement. Steps before a contract for you (Art. 6(1)(b)); legitimate interest towards your landlords (Art. 6(1)(f)).</td></tr>
+<tr><td>You fill in the application</td><td>Name, email, phone, date of birth, address, both deposits, move dates, your landlords' names and email addresses, the new address, your answers and consents, your typed signature, the names of the files you choose to upload</td><td>To prepare your offer and show your case. Steps before a contract (Art. 6(1)(b)).</td></tr>
 </tbody></table></div>
-<p>The identity check, bank connection and e-signature are simulated in this prototype. We don't collect ID documents, bank data or qualified signatures.</p>
+<p>The identity check, bank connection, landlord agreements and e-signature are simulated in this prototype. We don't collect ID documents, bank data or signatures from landlords, and we don't contact your landlords. Uploaded documents and photos stay on your device: only their file names are saved.</p>
 
 <h2>4. Who processes your data for us</h2>
 <p>We use these service providers. They process data only on our instructions.</p>
 <ul>
-<li><b>Netlify</b> (USA): hosts the website and runs its server functions. Stores the landlord signature status.</li>
-<li><b>Supabase</b> (USA; database in Ireland (EU)): accounts, applications, document check results, the waitlist and contact messages.</li>
-<li><b>Anthropic</b> (USA): the Claude AI model checks each uploaded document or photo. See section 5.</li>
-<li><b><mark>[Resend (USA) or Google Gmail (USA)]</mark></b>: sends the agreement emails to your landlords, and account confirmation emails.</li>
+<li><b>Netlify</b> (USA): hosts the website and runs its server functions.</li>
+<li><b>Supabase</b> (USA; database in Ireland (EU)): accounts, applications, the waitlist and contact messages. Also sends account emails such as password resets.</li>
 <li><b>Google Fonts</b> (Google, USA) and <b>jsDelivr</b> (CDN): deliver the typeface and a program library. Your browser connects to them, which transmits your IP address.</li>
 </ul>
 <p>Some providers are in the USA. Where there is no adequacy decision for a transfer, it relies on the provider's certification under the EU-US Data Privacy Framework (and its Swiss extension) or on standard contractual clauses.</p>
 
-<h2>5. Automated document check</h2>
-<p>When you upload a document or photo, it is sent to Anthropic's Claude model. The model checks whether it is the right kind of document and whether it matches what you entered. For photos, it describes the condition of the room. We don't store the file itself, only the result. Under its commercial terms, Anthropic doesn't use data sent through its API to train its models.</p>
-<p>The check doesn't decide on your application. A document the model flags is marked "to be reviewed by a person". You can always ask for a person to look at it (GDPR Art. 22).</p>
-
-<h2>6. Storage in your browser</h2>
+<h2>5. Storage in your browser</h2>
 <p>We don't use tracking, advertising or analytics cookies. The site stores a few things in your browser's local storage:</p>
 <ul>
 <li>your login session, so you stay logged in</li>
@@ -63,10 +55,10 @@
 </ul>
 <p>These are needed for the functions you use. You can delete them in your browser settings at any time.</p>
 
-<h2>7. How long we keep data</h2>
+<h2>6. How long we keep data</h2>
 <p>We keep data only as long as the course project needs it, and delete everything by <mark>[date, e.g. the end of the semester]</mark> at the latest. You can ask us to delete your data earlier at any time. Server logs at our host are deleted automatically after a short period.</p>
 
-<h2>8. Your rights</h2>
+<h2>7. Your rights</h2>
 <p>You have the right to:</p>
 <ul>
 <li>find out what data we hold about you, and get a copy</li>
@@ -78,10 +70,10 @@
 <p>Write to <mark>[contact email address]</mark> or use the <a href="questions.html#contact">contact form</a>.</p>
 <p>You can also complain to a data protection authority. In Switzerland, that's the Federal Data Protection and Information Commissioner (FDPIC). In Germany, it's the authority of your federal state.</p>
 
-<h2>9. Security</h2>
-<p>Data is encrypted in transit (HTTPS). The database only lets each logged-in user reach their own application, and the keys that access it are kept on the server. Landlord signing links are protected with a secret code.</p>
+<h2>8. Security</h2>
+<p>Data is encrypted in transit (HTTPS). The database only lets each logged-in user reach their own application, and the keys that access it are kept on the server. </p>
 
-<h2>10. Changes</h2>
+<h2>9. Changes</h2>
 <p>If the prototype changes, we update this policy. The date at the top shows the latest version.</p>
 </div></div></section>
 

@@ -88,21 +88,6 @@ create table if not exists applications (
   submitted_at             timestamptz
 );
 
-create table if not exists document_checks (
-  id             uuid primary key default gen_random_uuid(),
-  created_at     timestamptz not null default now(),
-  case_id        text references applications(case_id) on delete cascade,
-  kind           text not null,           -- old_lease | new_lease | deposit_proof | notice | photos
-  status         text not null,           -- ok | review | wrong
-  document_type  text,
-  room           text,
-  condition      text,
-  summary        text,
-  checks         jsonb,
-  extracted      jsonb
-);
-
-create index if not exists document_checks_case on document_checks(case_id);
 -- If you created the tables before accounts existed:
 alter table applications add column if not exists user_id uuid references auth.users(id) on delete cascade;
 create index if not exists applications_user on applications(user_id);
@@ -114,20 +99,16 @@ drop trigger if exists applications_touch on applications;
 create trigger applications_touch before update on applications for each row execute function touch_updated_at();
 
 -- Lock the tables. The site's server functions (secret key) write everything.
--- A logged-in user may only read their own profile, applications and document checks.
+-- A logged-in user may only read their own profile and applications.
 alter table profiles        enable row level security;
 alter table waitlist        enable row level security;
 alter table contact_messages enable row level security;
 alter table applications    enable row level security;
-alter table document_checks enable row level security;
 
 drop policy if exists "own profile" on profiles;
 create policy "own profile" on profiles for select to authenticated using ((select auth.uid()) = id);
 drop policy if exists "own applications" on applications;
 create policy "own applications" on applications for select to authenticated using ((select auth.uid()) = user_id);
-drop policy if exists "own document checks" on document_checks;
-create policy "own document checks" on document_checks for select to authenticated
-  using (exists (select 1 from applications a where a.case_id = document_checks.case_id and a.user_id = (select auth.uid())));
 
 -- A ready-made view for the presentation
 create or replace view case_overview with (security_invoker = true) as
@@ -135,8 +116,6 @@ select a.case_id, a.user_id, a.created_at, a.status, a.last_step,
        a.first_name || ' ' || a.last_name as tenant,
        a.old_deposit, a.new_deposit, a.guarantee, a.cash_topup, a.interest,
        a.old_landlord, a.old_landlord_status, a.new_landlord, a.new_landlord_status,
-       (select count(*) from document_checks d where d.case_id = a.case_id and d.status = 'ok')     as docs_ok,
-       (select count(*) from document_checks d where d.case_id = a.case_id and d.status <> 'ok')    as docs_flagged,
        a.submitted_at
 from applications a
 order by a.created_at desc;
@@ -146,7 +125,7 @@ order by a.created_at desc;
 -- logged-in users may only read their own rows (row level security above still applies).
 grant usage on schema public to service_role, authenticated;
 grant select, insert, update, delete on
-  profiles, waitlist, contact_messages, applications, document_checks
+  profiles, waitlist, contact_messages, applications
   to service_role;
 grant select on case_overview to service_role;
-grant select on profiles, applications, document_checks, case_overview to authenticated;
+grant select on profiles, applications, case_overview to authenticated;

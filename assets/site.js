@@ -65,14 +65,9 @@
     document.querySelectorAll('.numbers b').forEach(function(x){io.observe(x);});
   }
 
-  /* simple Netlify form helper (waitlist, contact) */
-  var post=function(d){return fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(d).toString()}).then(function(r){if(!r.ok)throw 0;});};
 
-  /* save to the database; if that isn't available, try Netlify Forms. Resolves true if either worked. */
-  var saveFirst=function(type,row,formData){
-    var db=window.bridgeSave?window.bridgeSave(type,row):Promise.resolve(false);
-    return db.then(function(ok){return ok||post(formData).then(function(){return true;},function(){return false;});});
-  };
+  /* save to the database (see assets/app.js); resolves true when saved */
+  var saveFirst=function(type,row){return window.bridgeSave?window.bridgeSave(type,row):Promise.resolve(false);};
 
   /* waitlist */
   var wl=$('wl');

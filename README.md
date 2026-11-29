@@ -12,10 +12,10 @@ A student project from the HSG FinTech course 2026. Live at https://bridgeliving
 | `legal.html`, `privacy.html`, `terms.html` | Legal notice, privacy policy, terms of use. Fill in the yellow placeholders. |
 | `assets/site.css`, `assets/site.js` | Shared design and page behaviour |
 | `assets/app.js` | The application flow and accounts. Loaded on every page. |
-| `netlify/functions/` | Small server functions: `config` (login settings), `save` (writes to the database), `my-case` (loads the user's application) |
+| `netlify/functions/` | Small server functions: `config` (login settings), `quote` (price for a case), `save` (writes to the database and recalculates the price), `my-case` (loads the user's application) |
 | `netlify/lib/` | Helpers for the functions: login check and database access |
 | `supabase/schema.sql` | Database tables, access rules and permissions |
-| `model/` | Fee model: synthetic data, training script, coefficients |
+| `model/` | Internal pricing model: training script, synthetic data, validation report (not served on the site) |
 
 ## What works and what is simulated
 
@@ -55,5 +55,5 @@ In Supabase's *Table Editor*:
 
 ## Changing things
 
-- **Fees:** calculated for each case by the regression model in `model/`. See `model/README.md`. To retrain, run `python3 model/train_fee_model.py`. The prices and assumptions are at the top of that script.
+- **Fees:** calculated on the server for each case by `netlify/lib/pricing.mjs` from the model in `model/`. See `model/MODEL_REPORT.md`. To retrain: `python3 model/train_fee_model.py`.
 - **Announcement bar:** search for `annc` in the HTML pages. To show it again to people who closed it, change `bridgeAnnc3` in `assets/site.js`.

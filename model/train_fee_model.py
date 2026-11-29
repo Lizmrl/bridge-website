@@ -1,90 +1,145 @@
 """
-Bridge fee model: synthetic data + two linear regressions.
+Bridge risk-based pricing model (internal, not shown to customers).
 
 Run:  python3 model/train_fee_model.py
 Writes:
-  model/synthetic_cases.csv   the training data (illustrative, not real cases)
-  model/fee_model.json        coefficients, R², standard errors
-  assets/fee-model.js         the same coefficients for the website
+  model/synthetic_cases.csv     training data (synthetic, calibrated to the published figures below)
+  model/fee_model.json          fitted coefficients, validation metrics, pricing parameters
+  netlify/lib/fee-model.mjs     the same, imported by the server-side quote function
+  model/MODEL_REPORT.md         validation report for the team
 
-What it does
-------------
-1. Generates N synthetic moving cases in Frankfurt and Munich. Rents, tenancy
-   lengths and late payments follow simple, stated assumptions (see ASSUMPTIONS).
-2. Fits two ordinary-least-squares regressions:
-     refund_months   ~ guarantee + tenancy_years + late_payments + city
-     deduction_share ~ guarantee + tenancy_years + late_payments + city
-   refund_months   = months until the old landlord pays the deposit back
-   deduction_share = share of the old deposit the old landlord keeps
-3. The website turns the two predictions into a price for each case:
-     bank interest  = guarantee x APR x predicted months / 12
-     service charge = PER_MONTH x predicted months          (Bridge follows the case until the refund)
-     risk charge    = expected deduction above Bridge's buffer x LOSS_SHARE
-                      (expected value of max(0, D - buffer) with D ~ Normal(prediction, residual sd))
-     Bridge fee     = HANDLING + service charge + risk charge   (rounded, between FEE_MIN and FEE_MAX)
+Approach (standard credit-risk practice)
+----------------------------------------
+1. Refund time    log(months) ~ OLS              (log-normal: positive, right-skewed; Duan smearing back-transform)
+2. Deductions     hurdle model                   P(any deduction) ~ logistic regression
+                                                 log(share | deduction) ~ OLS  (log-normal severity)
+3. Expected loss  EL = PD x LGD x EAD            (Basel framework)
+     - tenant shortfall: EAD = expected deduction above Bridge's buffer (closed form, log-normal)
+                         PD  = tenant fails to repay it, rises with late rent payments
+     - landlord never refunds: small PD x LGD x guarantee
+4. Price          Bridge fee = handling + servicing x predicted months + EL x (1 + margin)
+                  floored, and capped at one year of a deposit-guarantee insurance premium
+                  (so Bridge always costs less than the usual alternative)
+Bank interest is charged by the partner bank: guarantee x APR x predicted months / 12.
 
-Replace generate() with real data (same columns) and re-run to get real coefficients.
+Validation: 80/20 train/test split; RMSE and R² for regressions, AUC and calibration for the logistic model.
+
+Calibration sources (checked Nov 2026)
+--------------------------------------
+- Asking rents, existing flats, Q1 2026, 70 m² reference flat: Munich 20.01 EUR/m², Frankfurt 15.08 EUR/m²
+  (ImmoScout24 WohnBarometer Q1 2026)
+- Deposit: at most 3 net cold rents (§ 551 BGB)
+- Refund: landlords get a "reasonable" checking period, in practice 3 to 6 months; part may be held back
+  for the utility bill, which is due up to 12 months after the billing period (§ 556 (3) BGB; BGH case law)
+- Deposit disputes: 5.0% of tenant-association legal advice, 16.0% of their court cases (Deutscher Mieterbund 2023)
+- Deposit-guarantee insurance: about 4.5% of the deposit per year (Check24 example: EUR 22.50 a year for EUR 500)
+Everything else is an assumption and is labelled as such in ASSUMPTIONS.
 """
 import csv, json, math, os
 import numpy as np
 
-SEED = 42
-N = 3000
-CITIES = ["Frankfurt", "Munich"]   # Frankfurt = baseline
-ASSUMPTIONS = {
-    "city_share":        {"Munich": .55, "Frankfurt": .45},
-    "median_cold_rent":  {"Munich": 1150, "Frankfurt": 1000},
-    "deposit_rule":      "deposit = 3 x cold rent (legal maximum in Germany), rounded to EUR 50",
-    "buffer":            0.93,
-    # true effects used to simulate the data (the regression should recover them)
-    "refund_months":     {"intercept": 2.4, "per_tenancy_year": 0.12, "per_late_payment": 0.25, "per_1000_eur": 0.10,
-                          "city": {"Frankfurt": 0.0, "Munich": 0.3},
-                          "noise_sd": 0.8, "min": 1, "max": 12},
-    "deduction_share":   {"intercept": 0.02, "per_tenancy_year": 0.006, "per_late_payment": 0.015, "per_1000_eur": -0.002,
-                          "city": {"Frankfurt": 0.0, "Munich": 0.008},
-                          "noise_sd": 0.03, "min": 0.0, "max": 0.6},
+SEED = 7
+N = 5000
+CITIES = ["Frankfurt", "Munich"]          # Frankfurt = baseline
+
+SOURCES = {
+    "rent_eur_m2":      {"Munich": 20.01, "Frankfurt": 15.08},
+    "rent_source":      "ImmoScout24 WohnBarometer Q1 2026, existing flats, 70 m² reference",
+    "deposit_rule":     "max. 3 net cold rents, § 551 BGB",
+    "refund_practice":  "3-6 months checking period; utility holdback up to 12 months after billing period (§ 556 (3) BGB)",
+    "dispute_share":    "Deposit: 5.0% of DMB legal advice, 16.0% of DMB court cases (2023)",
+    "insurance_rate":   0.045,
+    "insurance_source": "Check24 example, EUR 22.50/year for a EUR 500 deposit (4.5%)",
 }
-PRICING = {"apr": 0.069, "handling_eur": 9, "per_month_eur": 5, "loss_share": 0.5, "fee_min": 19, "fee_max": 149}
+ASSUMPTIONS = {   # used only to simulate the data; the regressions estimate them back
+    "city_share": {"Munich": 0.55, "Frankfurt": 0.45},
+    "flat_m2_median": 62, "flat_m2_logsd": 0.30,
+    "rent_growth_per_year": 0.03,          # older tenancies started at lower rents
+    "tenancy_gamma": (2.0, 1.8),           # mean ~3.6 years
+    "late_payments_mean": 0.25,            # late rent payments in the last 12 months
+    "refund_log": {"intercept": math.log(3.3), "tenancy": 0.035, "late": 0.09, "munich": 0.07, "per_1000": 0.015, "sd": 0.33},
+    "deduction_any": {"intercept": -1.35, "tenancy": 0.09, "late": 0.45, "munich": 0.15, "per_1000": -0.03},
+    "deduction_size_log": {"intercept": math.log(0.07), "tenancy": 0.04, "late": 0.12, "munich": 0.05, "per_1000": -0.02, "sd": 0.55},
+}
+PRICING = {
+    "apr": 0.069,                 # partner bank interest, placeholder until the bank confirms
+    "buffer": 0.93,               # Bridge guarantees 93% of the old deposit
+    "handling_eur": 9.0,          # one-off case handling
+    "servicing_eur_per_month": 4.0,   # following the case until the refund
+    "tenant_pd_intercept": -3.4,  # logistic: base ~3% of tenants don't repay a shortfall (assumption)
+    "tenant_pd_late": 0.55,       # each late rent payment raises that probability
+    "tenant_lgd": 0.6,            # 40% recovered through collection (assumption)
+    "landlord_pd": 0.004,         # old landlord never refunds: insolvency, fraud (assumption)
+    "landlord_lgd": 0.5,
+    "margin": 0.25,               # on expected loss
+    "fee_min_eur": 19.0,
+    "insurance_rate": SOURCES["insurance_rate"],   # cap: one year of deposit-guarantee insurance on the guarantee
+}
+
+
+def sigmoid(x): return 1 / (1 + np.exp(-x))
 
 
 def generate(rng):
+    A = ASSUMPTIONS
+    cities = list(A["city_share"]); p = np.array(list(A["city_share"].values()))
     rows = []
-    cities = list(ASSUMPTIONS["city_share"])
-    p = np.array([ASSUMPTIONS["city_share"][c] for c in cities])
     for i in range(N):
         city = rng.choice(cities, p=p / p.sum())
-        rent = ASSUMPTIONS["median_cold_rent"][city] * math.exp(rng.normal(0, 0.25))
-        deposit = max(300, round(3 * rent / 50) * 50)
-        guarantee = round(deposit * ASSUMPTIONS["buffer"] / 50) * 50
-        tenancy = float(np.clip(rng.gamma(2.0, 1.8), 0.25, 15))
-        late = int(min(rng.poisson(0.3), 6))
-        r, d = ASSUMPTIONS["refund_months"], ASSUMPTIONS["deduction_share"]
-        months = (r["intercept"] + r["per_tenancy_year"] * tenancy + r["per_late_payment"] * late
-                  + r["per_1000_eur"] * guarantee / 1000 + r["city"][city] + rng.normal(0, r["noise_sd"]))
-        share = (d["intercept"] + d["per_tenancy_year"] * tenancy + d["per_late_payment"] * late
-                 + d["per_1000_eur"] * guarantee / 1000 + d["city"][city] + rng.normal(0, d["noise_sd"]))
-        rows.append({"case": i + 1, "city": city, "old_deposit": deposit, "guarantee": guarantee,
-                     "tenancy_years": round(tenancy, 2), "late_payments": late,
-                     "refund_months": round(float(np.clip(months, r["min"], r["max"])), 2),
-                     "deduction_share": round(float(np.clip(share, d["min"], d["max"])), 4)})
+        munich = 1.0 if city == "Munich" else 0.0
+        tenancy = float(np.clip(rng.gamma(*A["tenancy_gamma"]), 0.25, 20))
+        m2 = A["flat_m2_median"] * math.exp(rng.normal(0, A["flat_m2_logsd"]))
+        rent_then = SOURCES["rent_eur_m2"][city] * m2 / (1 + A["rent_growth_per_year"]) ** tenancy
+        deposit = max(300, round(3 * rent_then / 50) * 50)
+        guarantee = round(deposit * PRICING["buffer"] / 50) * 50
+        late = int(min(rng.poisson(A["late_payments_mean"]), 6))
+        k = guarantee / 1000
+        r = A["refund_log"]
+        months = math.exp(r["intercept"] + r["tenancy"] * tenancy + r["late"] * late + r["munich"] * munich + r["per_1000"] * k + rng.normal(0, r["sd"]))
+        d = A["deduction_any"]
+        any_ded = rng.random() < sigmoid(d["intercept"] + d["tenancy"] * tenancy + d["late"] * late + d["munich"] * munich + d["per_1000"] * k)
+        s = A["deduction_size_log"]
+        share = min(1.0, math.exp(s["intercept"] + s["tenancy"] * tenancy + s["late"] * late + s["munich"] * munich + s["per_1000"] * k + rng.normal(0, s["sd"]))) if any_ded else 0.0
+        rows.append({"case": i + 1, "city": city, "flat_m2": round(m2, 1), "tenancy_years": round(tenancy, 2),
+                     "old_deposit": deposit, "guarantee": guarantee, "late_payments": late,
+                     "refund_months": round(min(max(months, 0.5), 18), 2), "deduction_share": round(share, 4)})
     return rows
 
 
-def design(rows):
-    X, names = [], ["intercept", "guarantee_per_1000_eur", "tenancy_years", "late_payments"] + ["city_" + c for c in CITIES[1:]]
-    for r in rows:
-        X.append([1.0, r["guarantee"] / 1000, r["tenancy_years"], r["late_payments"]] + [1.0 if r["city"] == c else 0.0 for c in CITIES[1:]])
-    return np.array(X), names
+FEATURES = ["intercept", "guarantee_per_1000_eur", "tenancy_years", "late_payments", "city_Munich"]
+
+
+def X_of(rows):
+    return np.array([[1.0, r["guarantee"] / 1000, r["tenancy_years"], r["late_payments"], 1.0 if r["city"] == "Munich" else 0.0] for r in rows])
 
 
 def ols(X, y):
-    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
-    resid = y - X @ beta
-    n, k = X.shape
-    sigma2 = resid @ resid / (n - k)
-    se = np.sqrt(np.diag(sigma2 * np.linalg.inv(X.T @ X)))
-    r2 = 1 - (resid @ resid) / ((y - y.mean()) @ (y - y.mean()))
-    return beta, se, r2, math.sqrt(sigma2)
+    b, *_ = np.linalg.lstsq(X, y, rcond=None)
+    e = y - X @ b
+    s2 = e @ e / (len(y) - X.shape[1])
+    se = np.sqrt(np.diag(s2 * np.linalg.inv(X.T @ X)))
+    return b, se, math.sqrt(s2), e
+
+
+def logit(X, y, iters=50):
+    b = np.zeros(X.shape[1])
+    for _ in range(iters):                       # Newton-Raphson / IRLS
+        p = sigmoid(X @ b); W = p * (1 - p)
+        H = X.T @ (X * W[:, None]); g = X.T @ (y - p)
+        step = np.linalg.solve(H, g); b += step
+        if np.max(np.abs(step)) < 1e-9: break
+    se = np.sqrt(np.diag(np.linalg.inv(X.T @ (X * (sigmoid(X @ b) * (1 - sigmoid(X @ b)))[:, None]))))
+    return b, se
+
+
+def auc(y, s):
+    order = np.argsort(s); y = y[order]
+    pos = y.sum(); neg = len(y) - pos
+    ranks = np.arange(1, len(y) + 1)
+    return float((ranks[y == 1].sum() - pos * (pos + 1) / 2) / (pos * neg))
+
+
+def r2(y, yhat): return float(1 - ((y - yhat) ** 2).sum() / ((y - y.mean()) ** 2).sum())
 
 
 def main():
@@ -92,27 +147,87 @@ def main():
     rng = np.random.default_rng(SEED)
     rows = generate(rng)
     with open(os.path.join(here, "synthetic_cases.csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
-        w.writeheader(); w.writerows(rows)
+        w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
-    X, names = design(rows)
-    out = {"data": "synthetic, %d cases, seed %d (illustrative, not real cases)" % (N, SEED),
-           "features": names, "baseline_city": CITIES[0], "cities": CITIES, "pricing": PRICING, "models": {}}
-    for target in ["refund_months", "deduction_share"]:
-        y = np.array([r[target] for r in rows])
-        beta, se, r2, sd = ols(X, y)
-        out["models"][target] = {"coef": {n: round(float(b), 6) for n, b in zip(names, beta)},
-                                 "se": {n: round(float(s), 6) for n, s in zip(names, se)},
-                                 "r2": round(float(r2), 3), "mean": round(float(y.mean()), 4), "resid_sd": round(sd, 5)}
-        print("\n%s   R² = %.3f   mean = %.3f" % (target, r2, y.mean()))
-        for n, b, s in zip(names, beta, se):
-            print("  %-26s %9.4f  (se %.4f)" % (n, b, s))
+    idx = rng.permutation(len(rows)); cut = int(0.8 * len(rows))
+    train = [rows[i] for i in idx[:cut]]; test = [rows[i] for i in idx[cut:]]
+    Xtr, Xte = X_of(train), X_of(test)
 
-    with open(os.path.join(here, "fee_model.json"), "w") as f:
-        json.dump(out, f, indent=2)
-    with open(os.path.join(here, "..", "assets", "fee-model.js"), "w") as f:
-        f.write("/* Generated by model/train_fee_model.py. Do not edit by hand. */\nwindow.BRIDGE_FEE_MODEL=" + json.dumps(out, separators=(",", ":")) + ";\n")
-    print("\nWrote model/synthetic_cases.csv, model/fee_model.json, assets/fee-model.js")
+    # 1) refund time, log-normal
+    ytr = np.log([r["refund_months"] for r in train]); yte = np.array([r["refund_months"] for r in test])
+    b_t, se_t, sd_t, e_t = ols(Xtr, ytr)
+    smear = float(np.mean(np.exp(e_t)))                        # Duan smearing factor
+    pred_t = np.exp(Xte @ b_t) * smear
+    m_time = {"coef": dict(zip(FEATURES, b_t.round(6).tolist())), "se": dict(zip(FEATURES, se_t.round(6).tolist())),
+              "resid_sd_log": round(sd_t, 5), "smearing": round(smear, 5),
+              "test_rmse_months": round(float(np.sqrt(np.mean((yte - pred_t) ** 2))), 3),
+              "test_r2_log": round(r2(np.log(yte), Xte @ b_t), 3), "test_mean_actual": round(float(yte.mean()), 3), "test_mean_pred": round(float(pred_t.mean()), 3)}
+
+    # 2a) any deduction, logistic
+    ytr_a = np.array([1.0 if r["deduction_share"] > 0 else 0.0 for r in train]); yte_a = np.array([1.0 if r["deduction_share"] > 0 else 0.0 for r in test])
+    b_a, se_a = logit(Xtr, ytr_a)
+    p_te = sigmoid(Xte @ b_a)
+    m_any = {"coef": dict(zip(FEATURES, b_a.round(6).tolist())), "se": dict(zip(FEATURES, se_a.round(6).tolist())),
+             "test_auc": round(auc(yte_a, p_te), 3), "test_rate_actual": round(float(yte_a.mean()), 3), "test_rate_pred": round(float(p_te.mean()), 3)}
+
+    # 2b) size of deduction given one, log-normal
+    tr_pos = [r for r in train if r["deduction_share"] > 0]; te_pos = [r for r in test if r["deduction_share"] > 0]
+    b_s, se_s, sd_s, _ = ols(X_of(tr_pos), np.log([r["deduction_share"] for r in tr_pos]))
+    Xp = X_of(te_pos); ys = np.log([r["deduction_share"] for r in te_pos])
+    m_size = {"coef": dict(zip(FEATURES, b_s.round(6).tolist())), "se": dict(zip(FEATURES, se_s.round(6).tolist())),
+              "resid_sd_log": round(sd_s, 5), "test_r2_log": round(r2(ys, Xp @ b_s), 3),
+              "test_mean_share_actual": round(float(np.exp(ys).mean()), 4),
+              "test_mean_share_pred": round(float(np.exp(Xp @ b_s + sd_s ** 2 / 2).mean()), 4)}
+
+    model = {"version": "2026-11-29", "data": "synthetic, %d cases (80/20 train/test), seed %d" % (N, SEED),
+             "features": FEATURES, "baseline_city": "Frankfurt", "cities": CITIES,
+             "refund_time": m_time, "deduction_any": m_any, "deduction_size": m_size,
+             "pricing": PRICING, "sources": SOURCES, "assumptions": ASSUMPTIONS}
+    with open(os.path.join(here, "fee_model.json"), "w") as f: json.dump(model, f, indent=2)
+    with open(os.path.join(here, "..", "netlify", "lib", "fee-model.mjs"), "w") as f:
+        f.write("// Generated by model/train_fee_model.py. Do not edit by hand. Server-side only.\nexport default " + json.dumps(model, indent=1) + ";\n")
+    report(here, model, rows)
+    print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk.startswith("test")} for k, v in model.items() if k in ("refund_time", "deduction_any", "deduction_size")}, indent=1))
+
+
+def report(here, m, rows):
+    t, a, s, P = m["refund_time"], m["deduction_any"], m["deduction_size"], m["pricing"]
+    def tbl(mod, unit):
+        return "\n".join("| %s | %.4f | %.4f |" % (k, mod["coef"][k], mod["se"][k]) for k in FEATURES)
+    lines = [
+        "# Bridge pricing model: validation report", "",
+        "Internal document. Generated by `train_fee_model.py` on %s from %s." % (m["version"], m["data"]), "",
+        "## Results on the 20% test set", "",
+        "| Model | Metric | Value |", "|---|---|---|",
+        "| Refund time (log-normal OLS) | RMSE | %.2f months |" % t["test_rmse_months"],
+        "| | R² (log scale) | %.2f |" % t["test_r2_log"],
+        "| | Mean actual vs predicted | %.2f vs %.2f months |" % (t["test_mean_actual"], t["test_mean_pred"]),
+        "| Any deduction (logistic) | AUC | %.2f |" % a["test_auc"],
+        "| | Rate actual vs predicted | %.1f%% vs %.1f%% |" % (100 * a["test_rate_actual"], 100 * a["test_rate_pred"]),
+        "| Deduction size (log-normal OLS) | R² (log scale) | %.2f |" % s["test_r2_log"],
+        "| | Mean share actual vs predicted | %.1f%% vs %.1f%% |" % (100 * s["test_mean_share_actual"], 100 * s["test_mean_share_pred"]), "",
+        "R² is modest by design: the simulated outcomes contain realistic case-to-case noise. The pricing uses expected values, so calibration (actual vs predicted means) matters more than R².", "",
+        "## Coefficients", "",
+        "### Refund time, log(months)", "| Feature | Coefficient | Std. error |", "|---|---|---|", tbl(t, ""), "",
+        "### Any deduction, log-odds", "| Feature | Coefficient | Std. error |", "|---|---|---|", tbl(a, ""), "",
+        "### Deduction size given a deduction, log(share)", "| Feature | Coefficient | Std. error |", "|---|---|---|", tbl(s, ""), "",
+        "## Pricing", "",
+        "- **Bank interest** (partner bank) = guarantee × %.1f%% × predicted months ÷ 12" % (100 * P["apr"]),
+        "- **Expected loss, tenant** = P(deduction) × E[deduction above the %d%% buffer] × PD × LGD %.0f%%" % (100 - 100 * P["buffer"], 100 * P["tenant_lgd"]),
+        "  - PD = logistic(%.1f + %.2f × late payments): about %.0f%% with no late payments" % (P["tenant_pd_intercept"], P["tenant_pd_late"], 100 / (1 + math.exp(-P["tenant_pd_intercept"]))),
+        "  - E[excess] uses the log-normal closed form (the same maths as a call option)",
+        "- **Expected loss, landlord** = %.1f%% × %.0f%% × guarantee" % (100 * P["landlord_pd"], 100 * P["landlord_lgd"]),
+        "- **Bridge fee** = €%.0f handling + €%.0f × predicted months + expected loss × (1 + %.0f%% margin)" % (P["handling_eur"], P["servicing_eur_per_month"], 100 * P["margin"]),
+        "  - At least €%.0f, and never more than one year of deposit-guarantee insurance (%.1f%% of the guarantee)." % (P["fee_min_eur"], 100 * P["insurance_rate"]), "",
+        "## Sources used for calibration", "",
+        "- Rents: %s. Munich €%.2f/m², Frankfurt €%.2f/m²." % (m["sources"]["rent_source"], m["sources"]["rent_eur_m2"]["Munich"], m["sources"]["rent_eur_m2"]["Frankfurt"]),
+        "- Deposit: %s." % m["sources"]["deposit_rule"],
+        "- Refund timing: %s." % m["sources"]["refund_practice"],
+        "- Disputes: %s." % m["sources"]["dispute_share"],
+        "- Insurance benchmark: %s." % m["sources"]["insurance_source"], "",
+        "Flat sizes, tenancy lengths, late-payment rates, deduction rates and the risk parameters (PD, LGD, margin) are assumptions. Replace `generate()` with real case data to estimate them.",
+    ]
+    with open(os.path.join(here, "MODEL_REPORT.md"), "w") as f: f.write("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":

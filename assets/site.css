@@ -517,18 +517,4 @@ footer .wrap{grid-template-columns:calc((100% - var(--gx))*5/12) 1fr 1fr 1fr}
 .sel:focus{outline:0;border-color:#3D8BFF;box-shadow:0 1px 0 #3D8BFF}
 .money .unit{margin:0 0 0 6px!important;font-size:14px!important;order:2}
 @media(max-width:560px){.calc .two{grid-template-columns:1fr}}
-/* how we price */
-.how{margin-top:20px;border:1px solid rgba(11,37,69,.1);border-radius:var(--r-lg);background:#fff}
-.how summary{cursor:pointer;padding:18px 24px;font-weight:500;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:center}
-.how summary::-webkit-details-marker{display:none}
-.how summary:after{content:"+";font-size:20px;color:var(--muted)}.how[open] summary:after{content:"–"}
-.how summary:focus-visible{outline:2px solid var(--sky);border-radius:var(--r-lg)}
-.how-in{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:0 24px 24px;font-size:15px}
-.how-in ul{padding-left:18px;margin:12px 0}.how-in li{margin:8px 0}.how-in b{color:var(--ink);font-weight:500}
-.fine2{font-size:13px;color:var(--muted)}.how code{font-size:12.5px;background:var(--mist);padding:1px 5px;border-radius:4px}
-.tblwrap{overflow-x:auto}
-#modelTbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
-#modelTbl th,#modelTbl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule)}
-#modelTbl th{font-weight:500;color:var(--muted)}#modelTbl td:not(:first-child),#modelTbl th:not(:first-child){text-align:right}
-#modelTbl tfoot td{color:var(--muted);border-bottom:0}
-@media(max-width:860px){.how-in{grid-template-columns:1fr}}
+.out dd.wait{opacity:.45;transition:opacity .2s}

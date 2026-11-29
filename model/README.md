@@ -1,28 +1,26 @@
-# Fee model
+# Pricing model (internal)
 
-Bridge prices each case from two linear regressions trained on synthetic data.
+This folder is not served on the website; `netlify.toml` blocks it. Customers only see their price, which comes from `/api/quote`.
 
 | File | What it is |
 |---|---|
-| `train_fee_model.py` | Generates the data, fits the regressions and writes the coefficients |
-| `synthetic_cases.csv` | 3,000 illustrative moving cases. Made up from the assumptions in the script; not real customers. |
-| `fee_model.json` | Coefficients, standard errors, R² and residual spread |
-| `../assets/fee-model.js` | The same numbers, loaded by the website |
+| `train_fee_model.py` | Generates calibrated synthetic data, fits the models, validates them and writes the outputs |
+| `synthetic_cases.csv` | 5,000 synthetic moving cases in Frankfurt and Munich |
+| `fee_model.json` | Coefficients, standard errors, test metrics, pricing parameters, sources |
+| `MODEL_REPORT.md` | Validation report and method, for the team and the professor |
+| `../netlify/lib/fee-model.mjs` | The model as loaded by the server |
+| `../netlify/lib/pricing.mjs` | Turns the model into a price for one case |
 
-**Predicted for each case**
-- `refund_months`: how long the old landlord takes to pay the deposit back
-- `deduction_share`: what share of the old deposit the old landlord keeps
+**Method**
+1. **Refund time:** log-normal regression.
+2. **Deductions:** a hurdle model. A logistic regression gives the chance of any deduction, and a log-normal regression gives its size.
+3. **Expected loss:** PD × LGD × EAD, with the shortfall above Bridge's buffer computed in closed form.
+4. **Price:** handling + servicing per predicted month + expected loss with a margin. It is never more than one year of a deposit-guarantee insurance premium.
 
-**Inputs:** amount guaranteed, years in the old flat, late rent payments (from the bank check), and the city.
-
-**Price**
-- Bank interest = guarantee × 6.9% × predicted months ÷ 12
-- Service = €5 × predicted months
-- Risk charge = 50% × expected deduction above Bridge's buffer, using the predicted share and the model's residual spread
-- Bridge fee = €9 + service + risk charge, kept between €19 and €149
-
-To use real data, replace `generate()` with a loader that returns rows with the same columns, then run:
+**Retrain after changing assumptions or adding real data**
 
 ```
 python3 model/train_fee_model.py
 ```
+
+Then commit and publish.

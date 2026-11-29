@@ -11,29 +11,17 @@ window.BRIDGE_PRICING=PRICING;
 (function(){
   var $=function(id){return document.getElementById(id);};
   var eur=function(x){return '€'+(Math.round(x*100)/100).toLocaleString('en-US',{minimumFractionDigits:x%1?2:0,maximumFractionDigits:2});};
-  /* case-by-case pricing from the regression model in assets/fee-model.js (see model/train_fee_model.py)
-     opts: {city, years, late}  city of the old flat, years lived there, late rent payments found by the bank check */
-  var MODEL=window.BRIDGE_FEE_MODEL||null;
-  function predict(target,g,o){var c=MODEL.models[target].coef;
-    return c.intercept+c.guarantee_per_1000_eur*g/1000+c.tenancy_years*o.years+c.late_payments*o.late+(c['city_'+o.city]||0);}
-  function npdf(z){return Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);}
-  function ncdf(z){var t=1/(1+.2316419*Math.abs(z)),d=npdf(z)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-d:d;}
-  function quote(ov,nv,cash,o){
-    o=o||{};o={city:o.city||'Frankfurt',years:isFinite(o.years)&&o.years>=0?+o.years:3,late:+o.late||0};
-    var g=Math.min(Math.round(ov*PRICING.buffer/50)*50,nv);
-    if(!MODEL){var i0=g*PRICING.apr*PRICING.months/12;return {g:g,t:Math.max(nv-g,0),i:i0,f:PRICING.bridgeFee,c:i0+PRICING.bridgeFee,cash:cash,months:PRICING.months,share:null,risk:0};}
-    var P=MODEL.pricing;
-    var months=Math.min(Math.max(predict('refund_months',g,o),1),12);
-    var share=Math.min(Math.max(predict('deduction_share',g,o),0),.6);
-    var buffer=ov>0?Math.max(0,1-g/ov):0;                       /* part of the old deposit Bridge doesn't lend */
-    var sd=MODEL.models.deduction_share.resid_sd||.03,z=(share-buffer)/sd;
-    var ex=((share-buffer)*ncdf(z)+sd*npdf(z))*ov;                 /* expected deduction above the buffer */
-    var risk=ex*P.loss_share;                                      /* share of it Bridge expects not to recover */
-    var service=P.per_month_eur*months;
-    var i=g*P.apr*months/12;
-    var f=g>0?Math.min(Math.max(Math.round(P.handling_eur+service+risk),P.fee_min),P.fee_max):0;
-    return {g:g,t:Math.max(nv-g,0),i:i,f:f,c:i+f,cash:cash,months:months,share:share,risk:risk,service:service};
+  /* Prices come from the server (/api/quote); the pricing model is never sent to the browser.
+     base(): what can be shown instantly (guarantee and cash top-up). price(): asks the server for the rest. */
+  function base(ov,nv,cash){var g=Math.min(Math.round(ov*PRICING.buffer/50)*50,nv);return {g:g,t:Math.max(nv-g,0),cash:cash,i:null,f:null,c:null,months:null};}
+  function price(ov,nv,cash,o){
+    var q=base(ov,nv,cash);o=o||{};
+    return fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({oldDeposit:ov,newDeposit:nv,city:o.city,years:o.years,late:o.late||0})})
+      .then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(j){q.g=j.guarantee;q.t=j.topup;q.i=j.interest;q.f=j.fee;q.c=j.total;q.months=j.months;return q;})
+      .catch(function(){return q;});
   }
+  var quote=base;
   window.bridgeQuote=quote;
   function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
   /* database: every Continue saves the application so far; nothing breaks if the database isn't set up */
@@ -44,24 +32,22 @@ window.BRIDGE_PRICING=PRICING;
   window.bridgeSave=saveDB;
 
   /* ---------- calculator fee lines ---------- */
+  var calcSeq=0,calcT=null;
+  function setAll(cls,v){document.querySelectorAll('.'+cls).forEach(function(e){e.textContent=v;});}
   function calcFees(){
     if(!$('old'))return;
-    var q=quote(Math.max(+$('old').value||0,0),Math.max(+$('new').value||0,0),false,{city:$('calcCity')?$('calcCity').value:'',years:$('calcYrs')?parseFloat($('calcYrs').value):3});
-    document.querySelectorAll('.monTxt').forEach(function(e){e.textContent=q.months.toFixed(1);});
-    document.querySelectorAll('.intEur').forEach(function(e){e.textContent=eur(q.i);});
-    document.querySelectorAll('.feeEur').forEach(function(e){e.textContent=eur(q.f);});
-    document.querySelectorAll('.costEur').forEach(function(e){e.textContent=eur(q.c);});
+    clearTimeout(calcT);
+    calcT=setTimeout(function(){
+      var n=++calcSeq;document.querySelectorAll('.out dd.intEur,.out dd.feeEur,.out dd.costEur').forEach(function(e){e.classList.add('wait');});
+      price(Math.max(+$('old').value||0,0),Math.max(+$('new').value||0,0),false,{city:$('calcCity')?$('calcCity').value:'',years:$('calcYrs')?parseFloat($('calcYrs').value):3})
+      .then(function(q){if(n!==calcSeq)return;
+        document.querySelectorAll('.out dd').forEach(function(e){e.classList.remove('wait');});
+        if(q.f==null){setAll('monTxt','4');setAll('intEur','–');setAll('feeEur','–');setAll('costEur','–');return;}
+        setAll('monTxt',q.months.toFixed(1));setAll('intEur',eur(q.i));setAll('feeEur',eur(q.f));setAll('costEur',eur(q.c));
+      });
+    },250);
   }
   if($('old')){['old','new','calcCity','calcYrs'].forEach(function(id){if($(id))$(id).addEventListener('input',calcFees);});calcFees();}
-  /* explain the model under the calculator */
-  if($('modelTbl')&&MODEL){
-    var nm={intercept:'Starting value',guarantee_per_1000_eur:'Per €1,000 guaranteed',tenancy_years:'Per year in the old flat',late_payments:'Per late rent payment'};
-    var mR=MODEL.models.refund_months,mD=MODEL.models.deduction_share,rows='';
-    MODEL.features.forEach(function(k){var lab=nm[k]||(k.replace('city_','')+' (vs. '+MODEL.baseline_city+')');
-      rows+='<tr><td>'+lab+'</td><td>'+(mR.coef[k]>=0&&k!=='intercept'?'+':'')+mR.coef[k].toFixed(2)+' months</td><td>'+(mD.coef[k]>=0&&k!=='intercept'?'+':'')+(mD.coef[k]*100).toFixed(2)+' pts</td></tr>';});
-    $('modelTbl').innerHTML='<thead><tr><th>Effect</th><th>Refund time</th><th>Deductions</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td>R² on '+MODEL.data.split(',')[1].trim().split(' ')[0]+' cases</td><td>'+mR.r2.toFixed(2)+'</td><td>'+mD.r2.toFixed(2)+'</td></tr></tfoot>';
-    document.querySelectorAll('.feeParam').forEach(function(e){var k=e.dataset.k,v=MODEL.pricing[k];e.textContent=k==='loss_share'?Math.round(v*100)+'%':k==='apr'?(v*100).toFixed(1)+'%':'€'+v;});
-  }
   document.querySelectorAll('.aprTxt').forEach(function(e){e.textContent=(PRICING.apr*100).toFixed(1)+'%';});
 
   /* ---------- application ---------- */
@@ -116,12 +102,12 @@ window.BRIDGE_PRICING=PRICING;
   function appData(step){var d={case_id:CASE,last_step:step};
     new FormData(form).forEach(function(v,k){if(typeof v==='string')d[k]=v;});
     ['consent_terms','consent_assignment','new_landlord_wants_cash'].forEach(function(k){if(!d[k])d[k]='no';});
-    d.case_id=CASE;d.last_step=step;if(Q){d.predicted_refund_months=Q.months.toFixed(2);d.predicted_deduction_share=Q.share==null?'':Q.share.toFixed(4);}d.identity_status=d.identity;d.bank_status=d.bank;return d;}
+    d.case_id=CASE;d.last_step=step;d.identity_status=d.identity;d.bank_status=d.bank;return d;}
   function savedNote(ok){var n=$('apSaved');if(!n)return;n.textContent=ok?'Saved':'';n.classList.toggle('on',!!ok);clearTimeout(n._t);n._t=setTimeout(function(){n.classList.remove('on');},2200);}
   $('apNext').addEventListener('click',function(){
     if(cur===LAST)return close();
     if(!check(cur))return;
-    if(cur===5)return submit();
+    if(cur===5){$('apNext').disabled=true;return (offerReq||Promise.resolve()).then(function(){$('apNext').disabled=false;submit();});}
     saveDB('application',appData(cur+1)).then(savedNote);
     go(cur+1);
   });
@@ -225,21 +211,28 @@ window.BRIDGE_PRICING=PRICING;
   });});
   /* offer */
   var Q=null;
+  var offerReq=null;
   function fillOffer(){
-    Q=quote(+$('f_od').value,+$('f_nd').value,$('f_cash').checked,{city:$('f_city').value,years:parseFloat($('f_yrs').value),late:0});
-    $('oLbl').textContent=Q.cash?'The partner bank pays your new landlord':'Bridge guarantees to your new landlord';
-    $('oGl').textContent=Q.cash?'Paid by the partner bank':'Covered by Bridge';
-    $('oG').textContent=eur(Q.g);$('oG2').textContent=eur(Q.g);$('oN').textContent=eur(+$('f_nd').value);$('oT').textContent=eur(Q.t);
-    $('oIl').textContent='Bank interest, '+Q.months.toFixed(1)+' months at '+(PRICING.apr*100).toFixed(1)+'% a year';$('oM').textContent=Q.months.toFixed(1)+' months';
-    $('oI').textContent=eur(Q.i);$('oF').textContent=eur(Q.f);$('oC').textContent=eur(Q.c);
-    $('h_g').value=Q.g;$('h_t').value=Q.t;$('h_i').value=Q.i.toFixed(2);$('h_f').value=Q.f;
+    var nv=+$('f_nd').value,cash=$('f_cash').checked;
+    Q=base(+$('f_od').value,nv,cash);paint();
+    ['oI','oF','oC','oM'].forEach(function(id){$(id).innerHTML='<span class="spin"></span>';});
+    offerReq=price(+$('f_od').value,nv,cash,{city:$('f_city').value,years:parseFloat($('f_yrs').value),late:0}).then(function(q){Q=q;paint();return q;});
+    function paint(){
+      $('oLbl').textContent=Q.cash?'The partner bank pays your new landlord':'Bridge guarantees to your new landlord';
+      $('oGl').textContent=Q.cash?'Paid by the partner bank':'Covered by Bridge';
+      $('oG').textContent=eur(Q.g);$('oG2').textContent=eur(Q.g);$('oN').textContent=eur(nv);$('oT').textContent=eur(Q.t);
+      if(Q.f==null)return;
+      $('oIl').textContent='Bank interest, '+Q.months.toFixed(1)+' months at '+(PRICING.apr*100).toFixed(1)+'% a year';$('oM').textContent=Q.months.toFixed(1)+' months';
+      $('oI').textContent=eur(Q.i);$('oF').textContent=eur(Q.f);$('oC').textContent=eur(Q.c);
+      $('h_g').value=Q.g;$('h_t').value=Q.t;$('h_i').value=Q.i.toFixed(2);$('h_f').value=Q.f;
+    }
   }
   function addMonths(d,m){var x=new Date(d);x.setMonth(x.getMonth()+m);return x;}
   function fmt(d){return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
   function submit(){
     var id=CASE;$('h_case').value=id;
     var data={};new FormData(form).forEach(function(v,k){if(typeof v==='string')data[k]=v;});
-    var c={id:id,name:$('f_fn').value,g:Q.g,months:Q.months,cash:Q.cash,newL:$('f_nln').value,oldL:$('f_oln').value,moveOut:$('f_mo').value,moveIn:$('f_mi').value,at:Date.now()};
+    var c={id:id,name:$('f_fn').value,g:Q.g,months:Q.months||PRICING.months,cash:Q.cash,newL:$('f_nln').value,oldL:$('f_oln').value,moveOut:$('f_mo').value,moveIn:$('f_mi').value,at:Date.now()};
     store('bridgeCase',c);
     var dbSave=saveDB('application',appData(6),true);
     $('apNext').disabled=true;$('apNext').textContent='Submitting…';

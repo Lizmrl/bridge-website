@@ -1,5 +1,6 @@
 {
-  "data": "synthetic, 3000 cases, seed 42 (illustrative, not real cases)",
+  "version": "2026-11-29",
+  "data": "synthetic, 5000 cases (80/20 train/test), seed 7",
   "features": [
     "intercept",
     "guarantee_per_1000_eur",
@@ -12,52 +13,128 @@
     "Frankfurt",
     "Munich"
   ],
+  "refund_time": {
+    "coef": {
+      "intercept": 1.177822,
+      "guarantee_per_1000_eur": 0.021411,
+      "tenancy_years": 0.036882,
+      "late_payments": 0.102389,
+      "city_Munich": 0.052354
+    },
+    "se": {
+      "intercept": 0.019182,
+      "guarantee_per_1000_eur": 0.005668,
+      "tenancy_years": 0.002083,
+      "late_payments": 0.010365,
+      "city_Munich": 0.011222
+    },
+    "resid_sd_log": 0.32642,
+    "smearing": 1.05464,
+    "test_rmse_months": 1.482,
+    "test_r2_log": 0.106,
+    "test_mean_actual": 4.36,
+    "test_mean_pred": 4.419
+  },
+  "deduction_any": {
+    "coef": {
+      "intercept": -1.467871,
+      "guarantee_per_1000_eur": -0.036792,
+      "tenancy_years": 0.100024,
+      "late_payments": 0.526576,
+      "city_Munich": 0.183006
+    },
+    "se": {
+      "intercept": 0.135784,
+      "guarantee_per_1000_eur": 0.040035,
+      "tenancy_years": 0.013878,
+      "late_payments": 0.067404,
+      "city_Munich": 0.078276
+    },
+    "test_auc": 0.591,
+    "test_rate_actual": 0.271,
+    "test_rate_pred": 0.278
+  },
+  "deduction_size": {
+    "coef": {
+      "intercept": -2.758381,
+      "guarantee_per_1000_eur": 0.010314,
+      "tenancy_years": 0.04633,
+      "late_payments": 0.088174,
+      "city_Munich": 0.03562
+    },
+    "se": {
+      "intercept": 0.066596,
+      "guarantee_per_1000_eur": 0.019526,
+      "tenancy_years": 0.00616,
+      "late_payments": 0.029178,
+      "city_Munich": 0.037126
+    },
+    "resid_sd_log": 0.56451,
+    "test_r2_log": 0.03,
+    "test_mean_share_actual": 0.0982,
+    "test_mean_share_pred": 0.0979
+  },
   "pricing": {
     "apr": 0.069,
-    "handling_eur": 9,
-    "per_month_eur": 5,
-    "loss_share": 0.5,
-    "fee_min": 19,
-    "fee_max": 149
+    "buffer": 0.93,
+    "handling_eur": 9.0,
+    "servicing_eur_per_month": 4.0,
+    "tenant_pd_intercept": -3.4,
+    "tenant_pd_late": 0.55,
+    "tenant_lgd": 0.6,
+    "landlord_pd": 0.004,
+    "landlord_lgd": 0.5,
+    "margin": 0.25,
+    "fee_min_eur": 19.0,
+    "insurance_rate": 0.045
   },
-  "models": {
-    "refund_months": {
-      "coef": {
-        "intercept": 2.38684,
-        "guarantee_per_1000_eur": 0.114451,
-        "tenancy_years": 0.116849,
-        "late_payments": 0.269912,
-        "city_Munich": 0.266642
-      },
-      "se": {
-        "intercept": 0.059671,
-        "guarantee_per_1000_eur": 0.017842,
-        "tenancy_years": 0.005562,
-        "late_payments": 0.025752,
-        "city_Munich": 0.029846
-      },
-      "r2": 0.196,
-      "mean": 3.3955,
-      "resid_sd": 0.78484
+  "sources": {
+    "rent_eur_m2": {
+      "Munich": 20.01,
+      "Frankfurt": 15.08
     },
-    "deduction_share": {
-      "coef": {
-        "intercept": 0.022681,
-        "guarantee_per_1000_eur": -0.001449,
-        "tenancy_years": 0.005639,
-        "late_payments": 0.016033,
-        "city_Munich": 0.005885
-      },
-      "se": {
-        "intercept": 0.00209,
-        "guarantee_per_1000_eur": 0.000625,
-        "tenancy_years": 0.000195,
-        "late_payments": 0.000902,
-        "city_Munich": 0.001045
-      },
-      "r2": 0.287,
-      "mean": 0.0468,
-      "resid_sd": 0.02748
+    "rent_source": "ImmoScout24 WohnBarometer Q1 2026, existing flats, 70 m\u00b2 reference",
+    "deposit_rule": "max. 3 net cold rents, \u00a7 551 BGB",
+    "refund_practice": "3-6 months checking period; utility holdback up to 12 months after billing period (\u00a7 556 (3) BGB)",
+    "dispute_share": "Deposit: 5.0% of DMB legal advice, 16.0% of DMB court cases (2023)",
+    "insurance_rate": 0.045,
+    "insurance_source": "Check24 example, EUR 22.50/year for a EUR 500 deposit (4.5%)"
+  },
+  "assumptions": {
+    "city_share": {
+      "Munich": 0.55,
+      "Frankfurt": 0.45
+    },
+    "flat_m2_median": 62,
+    "flat_m2_logsd": 0.3,
+    "rent_growth_per_year": 0.03,
+    "tenancy_gamma": [
+      2.0,
+      1.8
+    ],
+    "late_payments_mean": 0.25,
+    "refund_log": {
+      "intercept": 1.1939224684724346,
+      "tenancy": 0.035,
+      "late": 0.09,
+      "munich": 0.07,
+      "per_1000": 0.015,
+      "sd": 0.33
+    },
+    "deduction_any": {
+      "intercept": -1.35,
+      "tenancy": 0.09,
+      "late": 0.45,
+      "munich": 0.15,
+      "per_1000": -0.03
+    },
+    "deduction_size_log": {
+      "intercept": -2.659260036932778,
+      "tenancy": 0.04,
+      "late": 0.12,
+      "munich": 0.05,
+      "per_1000": -0.02,
+      "sd": 0.55
     }
   }
 }

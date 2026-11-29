@@ -143,3 +143,4 @@ alter table applications add column if not exists city text;
 alter table applications add column if not exists tenancy_years numeric(5,2);
 alter table applications add column if not exists predicted_refund_months numeric(5,2);
 alter table applications add column if not exists predicted_deduction_share numeric(6,4);
+alter table applications add column if not exists pricing jsonb;   -- internal risk details from the pricing model

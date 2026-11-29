@@ -26,8 +26,9 @@ A student project from the HSG FinTech course 2026. Live at https://bridgeliving
 | Application, saved at every *Continue* and resumable via *My case* | Real (Supabase) |
 | Contact form | Real, saved in Supabase |
 | Document uploads | Real: stored privately in Supabase Storage (`documents` bucket, one folder per user) |
+| Automatic document check | Simulated: after each upload it reads back the deposit, landlord and dates from the application |
 | Bank connection | Test mode: bank picker, test login and demo transactions; no real bank is contacted |
-| ID check | Stripe Identity (ID + selfie) in test mode once `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` (test keys) are set; otherwise a simulated button |
+| ID check | Simulated: choose a document, add photos and a selfie (or sample images), automatic checks, result. Images stay on the device. If Stripe test keys are ever added, it switches to Stripe Identity |
 | Landlord agreements, e-signature | Simulated with buttons |
 
 Everything runs on free plans: Netlify (300 credits a month, 15 per deploy) and Supabase (pauses after a week without activity, so open the dashboard before presenting).
@@ -43,7 +44,7 @@ Everything runs on free plans: Netlify (300 credits a month, 15 per deploy) and 
 | `SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` |
 | `SUPABASE_SECRET_KEY` | `sb_secret_…`, marked secret |
 
-Optional, for the real ID check in test mode: add `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`) and `STRIPE_SECRET_KEY` (`sk_test_…`) from the Stripe dashboard, with test mode switched on.
+Optional, not needed: for a Stripe Identity check in test mode, add `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`) and `STRIPE_SECRET_KEY` (`sk_test_…`) from the Stripe dashboard, with test mode switched on.
 
 Every push to `main` redeploys the site.
 

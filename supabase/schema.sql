@@ -133,6 +133,8 @@ alter table applications add column if not exists tenancy_years numeric(5,2);
 alter table applications add column if not exists predicted_refund_months numeric(5,2);
 alter table applications add column if not exists predicted_deduction_share numeric(6,4);
 alter table applications add column if not exists pricing jsonb;   -- internal risk details from the pricing model
+alter table applications add column if not exists details jsonb;   -- answers from the application without their own column
+alter table applications add column if not exists credit_pd numeric(6,4); -- credit scorecard: probability the tenant doesn't repay
 
 -- A ready-made view for the presentation (after the new columns, which it uses)
 drop view if exists case_overview;
@@ -140,7 +142,7 @@ create view case_overview with (security_invoker = true) as
 select a.case_id, a.user_id, a.created_at, a.status, a.last_step,
        a.first_name || ' ' || a.last_name as tenant, a.city,
        a.old_deposit, a.new_deposit, a.guarantee, a.cash_topup, a.interest, a.bridge_fee,
-       a.identity_status, a.bank_status, a.documents,
+       a.credit_pd, a.identity_status, a.bank_status, a.documents,
        a.old_landlord, a.old_landlord_status, a.new_landlord, a.new_landlord_status,
        a.submitted_at
 from applications a

@@ -26,3 +26,9 @@
   to = "/index.html"
   status = 404
   force = true
+
+[[redirects]]
+  from = "/assets/src/*"
+  to = "/index.html"
+  status = 404
+  force = true

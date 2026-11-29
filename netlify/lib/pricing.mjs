@@ -1,6 +1,7 @@
 // Risk-based pricing for one case. Server-side only; the model never reaches the browser.
 // Method and validation: model/MODEL_REPORT.md
 import M from "./fee-model.mjs";
+import { creditPD, PD_RANGE } from "./credit.mjs";
 
 const P = M.pricing;
 const sig = (x) => 1 / (1 + Math.exp(-x));
@@ -12,7 +13,11 @@ function ncdf(z) { // Abramowitz-Stegun
 }
 const lin = (coef, x) => M.features.reduce((s, f, i) => s + coef[f] * x[i], 0);
 
-export function quote({ oldDeposit, newDeposit, city, years, late }) {
+// Risk that the old landlord pays the refund to the tenant despite the assignment: the tenant then owes the whole loan.
+const P_REDIRECT = 0.02;
+
+// profile: credit answers (see credit.mjs). pd: fixed default probability (used for the price range).
+export function quote({ oldDeposit, newDeposit, city, years, late, profile, pd, damageEur }) {
   const ov = Math.max(0, Number(oldDeposit) || 0), nv = Math.max(0, Number(newDeposit) || 0);
   const g = Math.min(Math.round((ov * P.buffer) / 50) * 50, nv);
   const yrs = Math.min(Math.max(Number(years), 0), 40);
@@ -27,11 +32,14 @@ export function quote({ oldDeposit, newDeposit, city, years, late }) {
   const b = ov > 0 ? Math.max(1 - g / ov, 1e-6) : 1;                // buffer as a share of the old deposit
   const d2 = (mu - Math.log(b)) / sd, d1 = d2 + sd;
   const excessShare = Math.exp(mu + sd * sd / 2) * ncdf(d1) - b * ncdf(d2); // E[max(0, share - buffer) | deduction]
-  const ead = pAny * Math.max(excessShare, 0) * ov;                   // expected shortfall the tenant owes
+  const known = Math.max(Number(damageEur) || 0, 0);                  // damage the tenant already knows about
+  const ead = pAny * Math.max(excessShare, 0) * ov                    // expected shortfall the tenant owes
+            + Math.max(known - (ov - g), 0) + P_REDIRECT * g;
   const expectedShare = pAny * Math.exp(mu + sd * sd / 2);
 
   // 3) expected loss = PD x LGD x EAD
-  const pdTenant = sig(P.tenant_pd_intercept + P.tenant_pd_late * x[3]);
+  const credit = profile ? creditPD(profile) : null;
+  const pdTenant = pd != null ? pd : credit ? credit.pd : sig(P.tenant_pd_intercept + P.tenant_pd_late * x[3]);
   const elTenant = pdTenant * P.tenant_lgd * ead;
   const elLandlord = P.landlord_pd * P.landlord_lgd * g;
 
@@ -47,6 +55,12 @@ export function quote({ oldDeposit, newDeposit, city, years, late }) {
     // internal, stored with the case but not shown to customers
     _risk: { p_deduction: +pAny.toFixed(4), expected_deduction_share: +expectedShare.toFixed(4),
              expected_shortfall_eur: +ead.toFixed(2), pd_tenant: +pdTenant.toFixed(4),
-             expected_loss_eur: +(elTenant + elLandlord).toFixed(2), model_version: M.version },
+             expected_loss_eur: +(elTenant + elLandlord).toFixed(2), model_version: M.version,
+             ...(credit ? { credit_logit: +credit.logit.toFixed(3), credit_parts: credit.parts, scorecard: credit.version } : {}) },
   };
+}
+
+// Before any credit information: the fee for a strong and a weak credit profile
+export function feeRange(args) {
+  return { low: quote({ ...args, profile: null, pd: PD_RANGE.low }).fee, high: quote({ ...args, profile: null, pd: PD_RANGE.high }).fee };
 }

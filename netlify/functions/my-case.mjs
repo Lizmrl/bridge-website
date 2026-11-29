@@ -10,6 +10,8 @@ export default async (req) => {
   try {
     const rows = await select("applications", `user_id=eq.${user.id}&order=created_at.desc&limit=1`);
     const c = rows && rows[0] ? rows[0] : null;
+    // internal risk figures stay on the server
+    if (c) for (const k of ["pricing", "credit_pd", "predicted_refund_months", "predicted_deduction_share"]) delete c[k];
     return json({ case: c });
   } catch (e) {
     console.error(e);

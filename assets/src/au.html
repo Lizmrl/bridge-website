@@ -1,0 +1,24 @@
+<div class="ap" id="au" role="dialog" aria-modal="true" aria-labelledby="auH" hidden>
+ <div class="au-box">
+  <button type="button" class="ap-x au-x" id="auX" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h3 id="auH">Create your account</h3>
+  <p class="au-why" id="auWhy">Your application and documents are saved to it, so you can come back any time.</p>
+  <div class="au-tabs" role="tablist" id="auTabs">
+   <button type="button" role="tab" data-m="signup" aria-selected="true">Create account</button>
+   <button type="button" role="tab" data-m="login" aria-selected="false">Log in</button>
+  </div>
+  <form id="auForm" novalidate>
+   <div class="ap-g2 au-only-signup">
+    <div class="fld"><label for="u_fn">First name</label><input id="u_fn" autocomplete="given-name"></div>
+    <div class="fld"><label for="u_ln">Last name</label><input id="u_ln" autocomplete="family-name"></div>
+   </div>
+   <div class="fld au-mail"><label for="u_em">Email</label><input id="u_em" type="email" autocomplete="email"></div>
+   <div class="fld au-pw"><label for="u_pw" id="u_pwL">Password</label><input id="u_pw" type="password" autocomplete="new-password" minlength="8"><small class="au-hint au-only-signup">At least 8 characters.</small></div>
+   <label class="chk au-only-signup"><input type="checkbox" id="u_ok"><span>I accept the <a href="terms.html" target="_blank" rel="noopener">terms of use</a> and the <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>.</span></label>
+   <div class="au-act"><button class="btn" id="auGo" type="submit">Create account</button><a href="#" id="auForgot" class="au-link au-only-login">Forgot password?</a></div>
+   <p class="ap-err au-err" id="auErr" role="alert"></p>
+  </form>
+  <div class="au-msg" id="auMsg" hidden></div>
+  <p class="au-demo" id="auDemo" hidden>Accounts work on the live site once Supabase is connected. <button type="button" class="au-link" id="auSkip">Continue in preview mode</button></p>
+ </div>
+</div>

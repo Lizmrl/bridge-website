@@ -83,7 +83,7 @@
 </div></div>
 
 <section id="check"><div class="wrap">
-  <div class="intro"><h2>Check if you qualify</h2><p>Four questions, no account needed. You'll see an estimate straight away and a firm offer within 24 hours of uploading your documents.</p></div>
+  <div class="intro"><h2>Check if you qualify</h2><p>Six questions, no account needed. You'll see an estimate straight away and a firm offer within 24 hours of uploading your documents.</p></div>
   <div class="calc">
     <div class="in">
       <fieldset><legend>How did you pay your old deposit?</legend><div class="choice">
@@ -95,6 +95,7 @@
         <label><input type="radio" name="n" value="y" checked><span>Yes</span></label>
         <label><input type="radio" name="n" value="n"><span>Not yet</span></label></div></fieldset>
       <p class="note" id="notice">You can start now. We'll need your notice before the guarantee is issued.</p>
+      <div class="two"><div><label class="lbl" for="calcCity">City of your old flat</label><select id="calcCity" class="sel"><option>Berlin</option><option>Hamburg</option><option>Munich</option><option>Cologne</option><option>Frankfurt</option><option>Stuttgart</option></select></div><div><label class="lbl" for="calcYrs">Years in your old flat</label><div class="money"><input id="calcYrs" type="number" min="0" max="50" step="0.5" value="3" inputmode="decimal"><span class="unit">years</span></div></div></div>
       <div><label class="lbl" for="old">Your old deposit</label><div class="money"><span>€</span><input id="old" type="number" min="0" step="50" value="1500" inputmode="numeric"></div></div>
       <div><label class="lbl" for="new">Deposit on your new flat</label><div class="money"><span>€</span><input id="new" type="number" min="0" step="50" value="2000" inputmode="numeric"></div></div>
     </div>
@@ -107,14 +108,30 @@
         <dt>New deposit</dt><dd class="newEur">€2,000</dd>
         <dt>Covered by Bridge</dt><dd class="guar">€1,400</dd>
         <dt>You pay in cash</dt><dd class="topup">€600</dd>
-        <dt>Bank interest, about <span class="monTxt">4</span> months</dt><dd class="intEur">€0</dd>
-        <dt>Fee to Bridge</dt><dd class="feeEur">€0</dd>
+        <dt>Bank interest, about <span class="monTxt">4</span> months until your refund</dt><dd class="intEur">€0</dd>
+        <dt>Fee to Bridge, for your case</dt><dd class="feeEur">€0</dd>
         <dt>Total cost to you</dt><dd class="costEur">€0</dd>
       </dl>
-      <p class="fine">We guarantee a little less than your old deposit, about 93%, in case your old landlord deducts for damage. Interest is an estimate at <span class="aprTxt">6.9%</span> a year until your refund and is fixed in your contract. The money goes to your new landlord, never to you.</p>
+      <p class="fine">We guarantee a little less than your old deposit, about 93%, in case your old landlord deducts for damage. The wait for your old refund and the Bridge fee are estimated for your case by our pricing model. Interest is <span class="aprTxt">6.9%</span> a year and is fixed in your contract. The money goes to your new landlord, never to you.</p>
       <a class="btn" id="getoffer" href="#apply" data-apply style="margin-top:24px">Get my offer</a>
     </div>
   </div>
+  <details class="how">
+    <summary>How we price your case</summary>
+    <div class="how-in">
+      <div>
+        <p>Two linear regressions predict, for your case, how long your old landlord takes to refund the deposit and what share of it they keep. Both use the amount we guarantee, the years you lived in the old flat, late rent payments found by the bank check, and the city.</p>
+        <ul>
+          <li><b>Bank interest</b> = amount guaranteed × <span class="feeParam" data-k="apr">6.9%</span> × predicted months ÷ 12</li>
+          <li><b>Service</b> = <span class="feeParam" data-k="per_month_eur">€5</span> per predicted month, while we follow your case until the refund</li>
+          <li><b>Risk charge</b> = expected deduction above our buffer × <span class="feeParam" data-k="loss_share">50%</span>, the share we don't expect to recover</li>
+          <li><b>Bridge fee</b> = <span class="feeParam" data-k="handling_eur">€9</span> handling + service + risk charge, between <span class="feeParam" data-k="fee_min">€19</span> and <span class="feeParam" data-k="fee_max">€149</span></li>
+        </ul>
+        <p class="fine2">Trained on 3,000 synthetic cases built from stated assumptions, not on real customer data. The code and data are in the <code>model</code> folder of the project.</p>
+      </div>
+      <div class="tblwrap"><table id="modelTbl"></table></div>
+    </div>
+  </details>
 </div></section>
 
 <section id="how"><div class="wrap">
@@ -203,6 +220,7 @@
 </div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
 <script src="assets/site.js"></script>
+<script src="assets/fee-model.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

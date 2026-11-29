@@ -18,6 +18,7 @@ const APPLICATION = {
   new_landlord_wants_cash: bool, identity_status: str(80), bank_status: str(80), documents: str(400),
   guarantee: int, cash_topup: int, interest: num, bridge_fee: num,
   consent_terms: bool, consent_assignment: bool, signature: str(120), last_step: int,
+  city: str(40), tenancy_years: num, predicted_refund_months: num, predicted_deduction_share: num,
 };
 
 function pick(schema, data) {

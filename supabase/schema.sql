@@ -137,3 +137,9 @@ create policy "own documents replace" on storage.objects for update to authentic
 drop policy if exists "own documents delete" on storage.objects;
 create policy "own documents delete" on storage.objects for delete to authenticated
   using (bucket_id = 'documents' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- Case-by-case pricing inputs and model predictions
+alter table applications add column if not exists city text;
+alter table applications add column if not exists tenancy_years numeric(5,2);
+alter table applications add column if not exists predicted_refund_months numeric(5,2);
+alter table applications add column if not exists predicted_deduction_share numeric(6,4);

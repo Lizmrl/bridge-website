@@ -244,7 +244,8 @@ window.BRIDGE_PRICING=PRICING;
     var u=AUTH.user;
     $('loginLink').style.display=(AUTH.on||AUTH.demo)&&!u?'inline':'none';
     $('acct').hidden=!u;
-    if(u){$('acctAv').textContent=initials(u);$('acctNm').textContent=(u.user_metadata&&u.user_metadata.first_name)||u.email;$('acct').title=u.email;}
+    if(u){var md=u.user_metadata||{};$('acctAv').textContent=initials(u);$('acctNm').textContent=md.first_name||u.email;
+      $('amName').textContent=((md.first_name||'')+' '+(md.last_name||'')).trim()||u.email;$('amEmail').textContent=u.email;}
     showMyCase();
   }
   function auMode(m,why){
@@ -341,7 +342,19 @@ window.BRIDGE_PRICING=PRICING;
       open(0);
     }).catch(function(){open(0);});
   }
-  function showMyCase(){var a=$('myCase');if(!a)return;a.style.display=(AUTH.user||(!AUTH.on&&store('bridgeCase')))?'inline':'none';}
+  function showMyCase(){}
+  /* account menu under the initials */
+  var amb=$('acctBtn'),amm=$('acctMenu');
+  function amOpen(o,focus){amm.hidden=!o;amb.setAttribute('aria-expanded',o);if(o&&focus){var f=amm.querySelector('[role=menuitem]');if(f)f.focus();}}
+  amb.addEventListener('click',function(e){e.stopPropagation();amOpen(amm.hidden,true);});
+  document.addEventListener('click',function(e){if(!amm.hidden&&!$('acct').contains(e.target))amOpen(false);});
+  $('acct').addEventListener('keydown',function(e){
+    var items=[].slice.call(amm.querySelectorAll('[role=menuitem]')),i=items.indexOf(document.activeElement);
+    if(e.key==='Escape'){amOpen(false);amb.focus();}
+    if(e.key==='ArrowDown'&&!amm.hidden){e.preventDefault();items[(i+1)%items.length].focus();}
+    if(e.key==='ArrowUp'&&!amm.hidden){e.preventDefault();items[(i-1+items.length)%items.length].focus();}
+  });
+  $('myCase').addEventListener('click',function(){amOpen(false);});
   $('myCase').addEventListener('click',function(e){e.preventDefault();
     if(AUTH.user)return startApplication();
     var c=store('bridgeCase');if(!c)return;renderCase(c);$('caseSave').textContent='Saved on this device.';open(LAST);});

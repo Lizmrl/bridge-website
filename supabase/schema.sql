@@ -99,16 +99,6 @@ create policy "own profile" on profiles for select to authenticated using ((sele
 drop policy if exists "own applications" on applications;
 create policy "own applications" on applications for select to authenticated using ((select auth.uid()) = user_id);
 
--- A ready-made view for the presentation
-create or replace view case_overview with (security_invoker = true) as
-select a.case_id, a.user_id, a.created_at, a.status, a.last_step,
-       a.first_name || ' ' || a.last_name as tenant,
-       a.old_deposit, a.new_deposit, a.guarantee, a.cash_topup, a.interest,
-       a.old_landlord, a.old_landlord_status, a.new_landlord, a.new_landlord_status,
-       a.submitted_at
-from applications a
-order by a.created_at desc;
-
 -- Newer Supabase projects don't grant table access automatically.
 -- The site's server (secret key = service_role) reads and writes everything;
 -- logged-in users may only read their own rows (row level security above still applies).
@@ -116,8 +106,7 @@ grant usage on schema public to service_role, authenticated;
 grant select, insert, update, delete on
   profiles, contact_messages, applications
   to service_role;
-grant select on case_overview to service_role;
-grant select on profiles, applications, case_overview to authenticated;
+grant select on profiles, applications to authenticated;
 
 -- Private file storage for uploaded documents: each user can only reach files in their own folder (<user id>/...)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -144,3 +133,16 @@ alter table applications add column if not exists tenancy_years numeric(5,2);
 alter table applications add column if not exists predicted_refund_months numeric(5,2);
 alter table applications add column if not exists predicted_deduction_share numeric(6,4);
 alter table applications add column if not exists pricing jsonb;   -- internal risk details from the pricing model
+
+-- A ready-made view for the presentation (after the new columns, which it uses)
+drop view if exists case_overview;
+create view case_overview with (security_invoker = true) as
+select a.case_id, a.user_id, a.created_at, a.status, a.last_step,
+       a.first_name || ' ' || a.last_name as tenant, a.city,
+       a.old_deposit, a.new_deposit, a.guarantee, a.cash_topup, a.interest, a.bridge_fee,
+       a.identity_status, a.bank_status, a.documents,
+       a.old_landlord, a.old_landlord_status, a.new_landlord, a.new_landlord_status,
+       a.submitted_at
+from applications a
+order by a.created_at desc;
+grant select on case_overview to service_role, authenticated;

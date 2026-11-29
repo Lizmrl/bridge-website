@@ -68,15 +68,21 @@
   /* simple Netlify form helper (waitlist, contact) */
   var post=function(d){return fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(d).toString()}).then(function(r){if(!r.ok)throw 0;});};
 
+  /* save to the database; if that isn't available, try Netlify Forms. Resolves true if either worked. */
+  var saveFirst=function(type,row,formData){
+    var db=window.bridgeSave?window.bridgeSave(type,row):Promise.resolve(false);
+    return db.then(function(ok){return ok||post(formData).then(function(){return true;},function(){return false;});});
+  };
+
   /* waitlist */
   var wl=$('wl');
   if(wl)wl.addEventListener('submit',function(e){e.preventDefault();var f=this,b=f.querySelector('button[type=submit]'),d={};
     new FormData(f).forEach(function(v,key){d[key]=v;});
-    if(window.bridgeSave){var w={};['email','deposit_held','could_pay','role','consent'].forEach(function(key){w[key]=d[key];});window.bridgeSave('waitlist',w);}
+    var w={};['email','deposit_held','could_pay','role','consent'].forEach(function(key){w[key]=d[key];});
     b.disabled=true;b.textContent='Sending…';
     var done=function(ok){f.style.display='none';$('thanks').style.display='block';
-      if(!ok)document.querySelector('#thanks p').textContent='Saved in this preview. Sign-ups are stored once the site runs on Netlify.';};
-    post(d).then(function(){done(true);}).catch(function(){done(false);});});
+      if(!ok)document.querySelector('#thanks p').textContent='Saved in this preview. Sign-ups are stored once the site is connected to its database.';};
+    saveFirst('waitlist',w,d).then(done);});
 
   /* contact form */
   var cf=$('contactForm');
@@ -86,8 +92,10 @@
     if(bad){err.textContent=bad.type==='checkbox'?'Please agree so we can reply to you.':bad.type==='email'?'Enter a valid email address.':'Please fill in the highlighted field.';bad.focus();return;}
     err.textContent='';var b=f.querySelector('button[type=submit]'),d={};new FormData(f).forEach(function(v,key){d[key]=v;});
     b.disabled=true;b.textContent='Sending…';
-    post(d).then(function(){f.hidden=true;$('cThanks').hidden=false;})
-      .catch(function(){b.disabled=false;b.textContent='Send message';err.textContent='This preview can\'t send messages. It works once the site runs on Netlify.';});});
+    var m={name:d.name,email:d.email,topic:d.topic,message:d.message,consent:d.consent};
+    saveFirst('contact',m,d).then(function(ok){
+      if(ok){f.hidden=true;$('cThanks').hidden=false;return;}
+      b.disabled=false;b.textContent='Send message';err.textContent='Your message couldn\'t be sent. Try again in a moment.';});});
   if(cf)cf.addEventListener('input',function(e){e.target.classList.remove('bad');$('cErr').textContent='';});
   /* preselect a contact topic from the link, e.g. contact.html?topic=landlord */
   var tp=new URLSearchParams(location.search).get('topic');

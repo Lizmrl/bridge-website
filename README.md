@@ -4,7 +4,7 @@ This folder is the whole site. It contains:
 
 - The pages, all sharing one header, footer and style:
   - `index.html`: everything about the product. Hero, the problem, the app, the calculator, how it works, tenants and landlords, security, and the waitlist.
-  - `questions.html`: the FAQ, with the contact form underneath. Contact messages are saved in Netlify Forms.
+  - `questions.html`: the FAQ, with the contact form underneath. Contact messages are saved in the database.
   - `team.html`: the team.
   - `legal.html`, `privacy.html`, `terms.html`: legal notice, privacy policy and terms of use. Fill in the highlighted placeholders before going live.
 - `assets/site.css`, `assets/site.js`: shared design and page behaviour.
@@ -24,7 +24,7 @@ This folder is the whole site. It contains:
 | Part | Real or simulated | Service | Free? |
 |---|---|---|---|
 | Website, calculator, announcement bar | Real | Netlify | Yes. The free plan has 300 credits a month; each production deploy uses 15. |
-| Waitlist and application backup (Netlify Forms) | Real | Netlify | Yes, form submissions are free and unlimited |
+| Waitlist and contact messages | Real | Supabase (Netlify Forms only as a fallback) | Yes |
 | Accounts: sign up, log in, password reset | Real | Supabase Auth | Yes, up to 50,000 monthly users |
 | Database (profiles, applications, AI checks, waitlist) | Real | Supabase | Yes: 500 MB, 2 projects. Pauses after 1 week without activity. |
 | Confirmation emails for new accounts | Real | Supabase + your SMTP | Built-in mailer: 2 emails an hour, only to your Supabase team. Use Gmail or Resend SMTP, or turn off email confirmation. |
@@ -117,7 +117,7 @@ Set these in Netlify under *Site configuration → Environment variables*, then 
 | `ALLOWED_EMAIL_DOMAINS` | optional, e.g. `gmail.com,student.unisg.ch`. Only these domains can receive emails, so strangers can't use your site to send mail. |
 | `ANTHROPIC_MODEL` | optional. Defaults to `claude-sonnet-5-5`. |
 
-Also turn on form detection under *Forms* so waitlist sign-ups and applications are saved.
+Netlify Forms is optional. Waitlist sign-ups, contact messages and applications are saved in Supabase. On the new Netlify setup, Forms can only be switched on through its agent, which isn't needed.
 
 ## 4. Check it works
 

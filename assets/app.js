@@ -237,10 +237,9 @@ window.BRIDGE_PRICING=PRICING;
     var data={};new FormData(form).forEach(function(v,k){if(typeof v==='string')data[k]=v;});
     var c={id:id,name:$('f_fn').value,g:Q.g,cash:Q.cash,newL:$('f_nln').value,oldL:$('f_oln').value,moveOut:$('f_mo').value,moveIn:$('f_mi').value,at:Date.now()};
     store('bridgeCase',c);
-    saveDB('application',appData(6),true);
+    var dbSave=saveDB('application',appData(6),true);
     $('apNext').disabled=true;$('apNext').textContent='Submitting…';
-    post(data).then(function(){$('caseSave').textContent='Submitted. A copy of your case is saved on this device.';})
-      .catch(function(){$('caseSave').textContent='Saved on this device. Submissions are sent once the site runs on Netlify.';})
+    dbSave.then(function(ok){$('caseSave').textContent=ok?'Submitted and saved to your account.':'Saved on this device only. Your account wasn\'t reachable.';})
       .then(function(){$('apNext').disabled=false;renderCase(c);go(LAST);showMyCase();});
   }
   function renderCase(c){

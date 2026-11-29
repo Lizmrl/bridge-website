@@ -31,6 +31,16 @@ create table if not exists waitlist (
   consent       boolean not null default false
 );
 
+create table if not exists contact_messages (
+  id          uuid primary key default gen_random_uuid(),
+  created_at  timestamptz not null default now(),
+  name        text not null,
+  email       text not null,
+  topic       text,
+  message     text not null,
+  consent     boolean not null default false
+);
+
 create table if not exists applications (
   case_id                  text primary key,
   user_id                  uuid not null references auth.users(id) on delete cascade,
@@ -107,6 +117,7 @@ create trigger applications_touch before update on applications for each row exe
 -- A logged-in user may only read their own profile, applications and document checks.
 alter table profiles        enable row level security;
 alter table waitlist        enable row level security;
+alter table contact_messages enable row level security;
 alter table applications    enable row level security;
 alter table document_checks enable row level security;
 

@@ -10,6 +10,7 @@ const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : nu
 const date = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? v : null);
 const bool = (v) => v === true || v === "yes" || v === "on" || v === "true";
 
+const CONTACT = { name: str(120), email: str(200), topic: str(40), message: str(3000), consent: bool };
 const WAITLIST = { email: str(200), deposit_held: str(60), could_pay: str(60), role: str(60), consent: bool };
 const APPLICATION = {
   first_name: str(80), last_name: str(80), email: str(200), phone: str(40), birth_date: date, current_address: str(200),
@@ -33,6 +34,14 @@ export default async (req) => {
   try { b = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
   const data = (b && typeof b.data === "object" && b.data) || {};
   try {
+    if (b.type === "contact") {
+      const row = pick(CONTACT, data);
+      if (!row.name || !row.message) return json({ error: "Name and message required" }, 400);
+      if (!row.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return json({ error: "Valid email required" }, 400);
+      if (!row.consent) return json({ error: "Consent required" }, 400);
+      await insert("contact_messages", row);
+      return json({ saved: true });
+    }
     if (b.type === "waitlist") {
       const row = pick(WAITLIST, data);
       if (!row.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return json({ error: "Valid email required" }, 400);

@@ -432,15 +432,7 @@ section[id]{scroll-margin-top:112px}
 .phero+#security{padding-top:0}
 .after-cta{padding:0 0 96px}
 /* team */
-.team{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--g3)}
-.member{border:1px solid rgba(11,37,69,.1);border-radius:var(--r-lg);padding:28px;background:#fff;display:flex;flex-direction:column;gap:4px}
-.member .ph{width:72px;height:72px;border-radius:50%;margin-bottom:20px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600;letter-spacing:-.02em;color:#fff;
   background:linear-gradient(rgba(140,196,255,.12) 1px,transparent 1px) -1px -1px/12px 12px,linear-gradient(90deg,rgba(140,196,255,.12) 1px,transparent 1px) -1px -1px/12px 12px,var(--navy);border:1px solid rgba(140,196,255,.35);overflow:hidden}
-.member .ph img{width:100%;height:100%;object-fit:cover}
-.member b{font-size:19px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
-.member .role{font-size:15px;color:var(--navy);font-weight:500}
-.member .prog{font-size:14px;color:var(--muted);margin-top:10px;padding-top:12px;border-top:1px solid var(--rule)}
-.member .does{font-size:14.5px;margin-top:12px;line-height:1.55}
 .note-row{display:grid;grid-template-columns:5fr 7fr;column-gap:var(--gx);margin-top:var(--sec);padding-top:40px;border-top:1px solid var(--rule)}
 .note-row h3{font-size:22px;letter-spacing:-.02em}
 .note-row p{margin:0 0 16px}
@@ -456,9 +448,26 @@ section[id]{scroll-margin-top:112px}
 .cform .foot{display:flex;align-items:center;gap:16px}
 .cthanks{background:#fff;border:1px solid rgba(28,107,74,.25);border-radius:var(--r-lg);padding:32px}
 .cthanks h3{font-size:24px;letter-spacing:-.03em}
-@media(max-width:1000px){.team{grid-template-columns:1fr 1fr}}
+
 @media(max-width:860px){.note-row{grid-template-columns:1fr;row-gap:16px}.cform .row2{grid-template-columns:1fr}.phero{padding:64px 0 56px}}
-@media(max-width:560px){.team{grid-template-columns:1fr}}
+
 footer .wrap{grid-template-columns:calc((100% - var(--gx))*5/12) 1fr 1fr 1fr}
 @media(max-width:860px){footer .wrap{grid-template-columns:1fr 1fr}footer .wrap>div:first-child{grid-column:1/-1}}
 .cform[hidden],.cthanks[hidden]{display:none}
+
+/* team: vertical portraits with longer bios */
+.team{display:grid;grid-template-columns:1fr;gap:var(--g3)}
+.member{display:grid;grid-template-columns:240px 1fr;gap:40px;align-items:start;border:1px solid rgba(11,37,69,.1);border-radius:var(--r-lg);padding:28px;background:#fff}
+.member .txt{max-width:62ch}
+.member .ph{aspect-ratio:4/5;border-radius:var(--r-md);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:600;letter-spacing:-.03em;color:#fff;
+  background:linear-gradient(rgba(140,196,255,.1) 1px,transparent 1px) -1px -1px/20px 20px,linear-gradient(90deg,rgba(140,196,255,.1) 1px,transparent 1px) -1px -1px/20px 20px,var(--navy)}
+.member .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.member .txt{display:flex;flex-direction:column;padding-top:4px}
+.member b{font-size:22px;font-weight:600;color:var(--ink);letter-spacing:-.02em;line-height:1.2}
+.member .role{font-size:15px;color:var(--navy);font-weight:500;margin-top:4px}
+.member .prog{font-size:13.5px;color:var(--muted);margin-top:4px}
+.member .does{font-size:15px;line-height:1.6;margin:14px 0 0}
+.member .does+.does{margin-top:10px}
+.skills{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.skills li{font-size:12.5px;border:1px solid rgba(11,37,69,.16);border-radius:999px;padding:3px 10px;color:var(--ink)}
+@media(max-width:700px){.member{grid-template-columns:1fr;gap:20px}.member .ph{max-width:260px}}

@@ -56,15 +56,6 @@
   tabs.forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.t);});});
   if(tabs.length){if(location.hash==='#tenants')pick('tenant');if(location.hash==='#landlords')pick('landlord');}
 
-  /* count-up numbers */
-  if(!red&&'IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);
-      var el=e.target,txt=el.textContent,m=txt.match(/([0-9.]+)/);if(!m)return;var end=parseFloat(m[1]),dec=(m[1].split('.')[1]||'').length,t0=null;
-      var step=function(t){if(!t0)t0=t;var k2=Math.min((t-t0)/900,1),v=(end*(1-Math.pow(1-k2,3))).toFixed(dec);el.textContent=txt.replace(m[1],v);if(k2<1)requestAnimationFrame(step);};
-      requestAnimationFrame(step);});},{threshold:.6});
-    document.querySelectorAll('.numbers b').forEach(function(x){io.observe(x);});
-  }
-
 
   /* save to the database (see assets/app.js); resolves true when saved */
   var saveFirst=function(type,row){return window.bridgeSave?window.bridgeSave(type,row):Promise.resolve(false);};

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions and contact</title>
+<meta name="description" content="Answers about the loan, landlords and deductions, and a form to contact the team.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header><div class="annc" id="annc" hidden><p>Bridge opens its pilot in Frankfurt and Munich in 2027. <a href="index.html#waitlist">Join the waitlist</a></p><button type="button" id="anncX" aria-label="Dismiss announcement"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="wrap">
+  <a class="logo" href="index.html" aria-label="Bridge home"><svg width="36" height="27" viewBox="0 0 40 30" aria-hidden="true"><path d="M8 16 A12 10 0 0 1 32 16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M3 28 V20 L8 15 L13 20 V28 Z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 28 V20 L32 15 L37 20 V28 Z" fill="#8CC4FF" stroke="#8CC4FF" stroke-width="2.5" stroke-linejoin="round"/></svg>bridge</a>
+  <nav id="mainNav" aria-label="Main"><a href="index.html#how">How it works</a><a href="index.html#landlords">For landlords</a><a href="index.html#security">Security</a><a href="questions.html" aria-current="page">Questions</a><a href="team.html">Team</a><a class="m-only" href="questions.html#contact">Contact</a></nav>
+  <div class="hacc"><a class="hl" href="questions.html#contact">Contact</a><a class="mycase" id="myCase" href="#">My case</a><a class="mycase" id="loginLink" href="#login">Log in</a><span class="acct" id="acct" hidden><span class="av" id="acctAv" aria-hidden="true"></span><span class="nm" id="acctNm"></span><button type="button" id="logout">Log out</button></span><a class="btn" href="index.html#check">Check if I qualify</a><button type="button" class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="mainNav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+
+<div class="phero"><div class="wrap"><a class="crumb" href="index.html">Bridge</a><h1>Questions</h1><p>The short answers, and a way to reach the team if yours isn't here.</p></div></div>
+<section id="faq" style="padding-top:72px"><div class="wrap split2">
+  <div class="intro"><h2 style="font-size:28px;letter-spacing:-.03em">The short answers</h2><p style="font-size:16px">About the loan, your landlords and what happens if something goes wrong. Missing something? <a href="#contact">Write to us</a> below.</p></div>
+  <div class="faq">
+    <details><summary>Is this a loan?</summary><p>Yes. A licensed partner bank lends against your old deposit, and the loan is repaid directly from your old landlord's refund. You pay the bank's interest for those months. You pay Bridge nothing.</p></details>
+    <details><summary>What does my new landlord get?</summary><p>A guarantee from Bridge for the deposit, or cash if they prefer.</p></details>
+    <details><summary>What if my old landlord keeps part of the deposit?</summary><p>You pay the difference, as you would without Bridge. The waiting is our job, not yours.</p></details>
+    <details><summary>Does my old landlord have to agree?</summary><p>Yes. You, your old landlord and Bridge sign one contract, so the refund is paid straight to us.</p></details>
+    <details><summary>Why do I photograph my old flat?</summary><p>The photos record its condition before you move out. At handover you take the same shots again, which makes unfair deductions easy to dispute.</p></details>
+    <details><summary>Is Bridge already available?</summary><p>Not yet. Bridge is a student project at the University of St. Gallen. We plan to launch in Germany with a licensed partner bank, then in Switzerland and Austria.</p></details>
+  </div>
+</div></section>
+<section id="contact" style="background:var(--mist)"><div class="wrap split2" style="align-items:start">
+  <div>
+    <h2>Contact us</h2>
+    <p style="margin-top:12px;font-size:18px">Questions about Bridge, the landlord pilot or a partnership. The team reads every message.</p>
+
+    <ul class="topics">
+      <li><b>Tenants</b><span>Questions about the loan or your application.</span></li>
+      <li><b>Landlords and property managers</b><span>Join the pilot in Frankfurt and Munich from 2027.</span></li>
+      <li><b>Banks and partners</b><span>Lending, deposit accounts or integrations.</span></li>
+      <li><b>University and press</b><span>The HSG FinTech course and anything else.</span></li>
+    </ul>
+  </div>
+  <div>
+    <form class="cform" id="contactForm" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="contact"><p hidden><label>Leave empty <input name="bot-field"></label></p>
+      <div class="row2">
+        <div class="fld"><label for="c_name">Name</label><input id="c_name" name="name" required autocomplete="name"></div>
+        <div class="fld"><label for="c_email">Email</label><input id="c_email" name="email" type="email" required autocomplete="email"></div>
+      </div>
+      <fieldset><legend>Topic</legend><div class="choice">
+        <label><input type="radio" name="topic" value="tenant" checked><span>I'm a tenant</span></label>
+        <label><input type="radio" name="topic" value="landlord"><span>Landlord or property manager</span></label>
+        <label><input type="radio" name="topic" value="partner"><span>Bank or partner</span></label>
+        <label><input type="radio" name="topic" value="press"><span>University or press</span></label>
+        <label><input type="radio" name="topic" value="other"><span>Something else</span></label>
+      </div></fieldset>
+      <div class="fld"><label for="c_msg">Message</label><textarea id="c_msg" name="message" required maxlength="3000"></textarea></div>
+      <label class="chk" style="margin:0"><input type="checkbox" name="consent" value="yes" required>Bridge may use my name and email address to reply to this message. See the <a href="privacy.html">privacy policy</a>.</label>
+      <div class="foot"><button class="btn" type="submit">Send message</button><span class="ap-err" id="cErr" role="alert"></span></div>
+    </form>
+    <div class="cthanks" id="cThanks" hidden><h3>Message sent</h3><p style="margin-top:8px">Thanks for writing. We'll reply to the email address you gave us.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div><p>Bridge is a student prototype developed for the HSG FinTech course 2026. Bridge is not a bank and is not yet licensed to provide financial services. Nothing on this site is an offer, a recommendation or financial advice.</p><p style="margin-top:12px">© 2026 Bridge</p></div>
+  <div><h4>Product</h4><a href="index.html#check">Check if you qualify</a><a href="index.html#how">How it works</a><a href="index.html#landlords">For landlords</a><a href="index.html#security">Security</a></div>
+  <div><h4>Company</h4><a href="questions.html">Questions</a><a href="questions.html#contact">Contact</a><a href="team.html">Team</a><a href="index.html#waitlist">Waitlist</a></div>
+  <div><h4>Legal</h4><a href="legal.html">Legal notice</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a></div>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+// POST /api/save  { type: "waitlist" | "application", data: {...} }
+// Saves form fields to the database. Only known columns are accepted and each is cast to its type.
+import { json, validCase } from "../lib/shared.mjs";
+import { dbOn, insert, upsert, mayUseCase } from "../lib/db.mjs";
+import { requireUser } from "../lib/auth.mjs";
+
+const str = (n) => (v) => { const s = String(v ?? "").trim(); return s ? s.slice(0, n) : null; };
+const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; };
+const num = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
+const date = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? v : null);
+const bool = (v) => v === true || v === "yes" || v === "on" || v === "true";
+
+const WAITLIST = { email: str(200), deposit_held: str(60), could_pay: str(60), role: str(60), consent: bool };
+const APPLICATION = {
+  first_name: str(80), last_name: str(80), email: str(200), phone: str(40), birth_date: date, current_address: str(200),
+  old_deposit: int, new_deposit: int, move_out: date, move_in: date,
+  old_landlord: str(120), old_landlord_email: str(200), new_landlord: str(120), new_landlord_email: str(200), new_address: str(200),
+  new_landlord_wants_cash: bool, identity_status: str(80), bank_status: str(80), documents: str(400),
+  guarantee: int, cash_topup: int, interest: num, bridge_fee: num,
+  consent_terms: bool, consent_assignment: bool, signature: str(120), last_step: int,
+};
+
+function pick(schema, data) {
+  const row = {};
+  for (const [k, cast] of Object.entries(schema)) if (k in data) row[k] = cast(data[k]);
+  return row;
+}
+
+export default async (req) => {
+  if (req.method !== "POST") return json({ error: "Use POST" }, 405);
+  if (!dbOn()) return json({ error: "Database not configured" }, 503);
+  let b;
+  try { b = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
+  const data = (b && typeof b.data === "object" && b.data) || {};
+  try {
+    if (b.type === "waitlist") {
+      const row = pick(WAITLIST, data);
+      if (!row.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return json({ error: "Valid email required" }, 400);
+      if (!row.consent) return json({ error: "Consent required" }, 400);
+      await insert("waitlist", row);
+      return json({ saved: true });
+    }
+    if (b.type === "application") {
+      const { user, error } = await requireUser(req);
+      if (error) return error;
+      if (!validCase(data.case_id)) return json({ error: "Invalid case" }, 400);
+      if (!(await mayUseCase(user, data.case_id))) return json({ error: "This case belongs to another account" }, 403);
+      const row = { case_id: data.case_id, user_id: user.id, ...pick(APPLICATION, data), email: user.email };
+      if (b.submit) { row.status = "submitted"; row.submitted_at = new Date().toISOString(); }
+      await upsert("applications", row, "case_id");
+      return json({ saved: true, case_id: data.case_id });
+    }
+    return json({ error: "Unknown type" }, 400);
+  } catch (e) {
+    console.error(e);
+    return json({ error: "Could not save" }, 502);
+  }
+};
+
+export const config = { path: "/api/save" };

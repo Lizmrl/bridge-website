@@ -24,8 +24,9 @@ A student project from the HSG FinTech course 2026. Live at https://bridgeliving
 | Create account, log in, reset password | Real (Supabase Auth) |
 | Application, saved at every *Continue* and resumable via *My case* | Real (Supabase) |
 | Contact form | Real, saved in Supabase |
-| ID check, bank connection, document review, landlord agreements, e-signature | Simulated with buttons |
-| Uploaded files | Stay on the user's device; only file names are saved |
+| Document uploads | Real: stored privately in Supabase Storage (`documents` bucket, one folder per user) |
+| Bank connection | Test mode: bank picker, test login and demo transactions; no real bank is contacted |
+| ID check, landlord agreements, e-signature | Simulated with buttons |
 
 Everything runs on free plans: Netlify (300 credits a month, 15 per deploy) and Supabase (pauses after a week without activity, so open the dashboard before presenting).
 
@@ -48,6 +49,7 @@ In Supabase's *Table Editor*:
 - `profiles`: one row per account
 - `applications`: one row per case. `last_step` shows progress; `status` becomes `submitted` once signed.
 - `contact_messages`
+- Uploaded files: *Storage → documents*, in folders named `<user id>/<case id>/`
 - `case_overview`: one line per case, for presenting
 
 ## Changing things

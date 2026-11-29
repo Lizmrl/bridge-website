@@ -491,3 +491,4 @@ section[id]{scroll-margin-top:112px}
 @media(max-width:560px){.team{grid-template-columns:1fr}}
 footer .wrap{grid-template-columns:calc((100% - var(--gx))*5/12) 1fr 1fr 1fr}
 @media(max-width:860px){footer .wrap{grid-template-columns:1fr 1fr}footer .wrap>div:first-child{grid-column:1/-1}}
+.cform[hidden],.cthanks[hidden]{display:none}

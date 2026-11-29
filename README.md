@@ -56,4 +56,4 @@ In Supabase's *Table Editor*:
 ## Changing things
 
 - **Fees:** calculated for each case by the regression model in `model/`. See `model/README.md`. To retrain, run `python3 model/train_fee_model.py`. The prices and assumptions are at the top of that script.
-- **Announcement bar:** search for `annc` in the HTML pages. To show it again to people who closed it, change `bridgeAnnc2` in `assets/site.js`.
+- **Announcement bar:** search for `annc` in the HTML pages. To show it again to people who closed it, change `bridgeAnnc3` in `assets/site.js`.

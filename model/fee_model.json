@@ -5,20 +5,12 @@
     "guarantee_per_1000_eur",
     "tenancy_years",
     "late_payments",
-    "city_Berlin",
-    "city_Hamburg",
-    "city_Munich",
-    "city_Cologne",
-    "city_Stuttgart"
+    "city_Munich"
   ],
   "baseline_city": "Frankfurt",
   "cities": [
     "Frankfurt",
-    "Berlin",
-    "Hamburg",
-    "Munich",
-    "Cologne",
-    "Stuttgart"
+    "Munich"
   ],
   "pricing": {
     "apr": 0.069,
@@ -31,57 +23,41 @@
   "models": {
     "refund_months": {
       "coef": {
-        "intercept": 2.35572,
-        "guarantee_per_1000_eur": 0.122093,
-        "tenancy_years": 0.116966,
-        "late_payments": 0.269355,
-        "city_Berlin": 0.596305,
-        "city_Hamburg": 0.099794,
-        "city_Munich": 0.219797,
-        "city_Cologne": 0.229628,
-        "city_Stuttgart": -0.038274
+        "intercept": 2.38684,
+        "guarantee_per_1000_eur": 0.114451,
+        "tenancy_years": 0.116849,
+        "late_payments": 0.269912,
+        "city_Munich": 0.266642
       },
       "se": {
-        "intercept": 0.07399,
-        "guarantee_per_1000_eur": 0.020401,
-        "tenancy_years": 0.005559,
-        "late_payments": 0.025776,
-        "city_Berlin": 0.04804,
-        "city_Hamburg": 0.053037,
-        "city_Munich": 0.053153,
-        "city_Cologne": 0.054973,
-        "city_Stuttgart": 0.055887
+        "intercept": 0.059671,
+        "guarantee_per_1000_eur": 0.017842,
+        "tenancy_years": 0.005562,
+        "late_payments": 0.025752,
+        "city_Munich": 0.029846
       },
-      "r2": 0.219,
-      "mean": 3.4381,
-      "resid_sd": 0.78459
+      "r2": 0.196,
+      "mean": 3.3955,
+      "resid_sd": 0.78484
     },
     "deduction_share": {
       "coef": {
-        "intercept": 0.021977,
-        "guarantee_per_1000_eur": -0.001319,
-        "tenancy_years": 0.005617,
-        "late_payments": 0.01607,
-        "city_Berlin": 0.003637,
-        "city_Hamburg": -0.0014,
-        "city_Munich": 0.008509,
-        "city_Cologne": 0.002508,
-        "city_Stuttgart": -0.001086
+        "intercept": 0.022681,
+        "guarantee_per_1000_eur": -0.001449,
+        "tenancy_years": 0.005639,
+        "late_payments": 0.016033,
+        "city_Munich": 0.005885
       },
       "se": {
-        "intercept": 0.00259,
-        "guarantee_per_1000_eur": 0.000714,
+        "intercept": 0.00209,
+        "guarantee_per_1000_eur": 0.000625,
         "tenancy_years": 0.000195,
         "late_payments": 0.000902,
-        "city_Berlin": 0.001682,
-        "city_Hamburg": 0.001857,
-        "city_Munich": 0.001861,
-        "city_Cologne": 0.001924,
-        "city_Stuttgart": 0.001956
+        "city_Munich": 0.001045
       },
-      "r2": 0.286,
-      "mean": 0.0461,
-      "resid_sd": 0.02747
+      "r2": 0.287,
+      "mean": 0.0468,
+      "resid_sd": 0.02748
     }
   }
 }

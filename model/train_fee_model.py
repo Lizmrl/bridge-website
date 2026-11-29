@@ -9,7 +9,7 @@ Writes:
 
 What it does
 ------------
-1. Generates N synthetic moving cases in six German cities. Rents, tenancy
+1. Generates N synthetic moving cases in Frankfurt and Munich. Rents, tenancy
    lengths and late payments follow simple, stated assumptions (see ASSUMPTIONS).
 2. Fits two ordinary-least-squares regressions:
      refund_months   ~ guarantee + tenancy_years + late_payments + city
@@ -30,18 +30,18 @@ import numpy as np
 
 SEED = 42
 N = 3000
-CITIES = ["Frankfurt", "Berlin", "Hamburg", "Munich", "Cologne", "Stuttgart"]   # Frankfurt = baseline
+CITIES = ["Frankfurt", "Munich"]   # Frankfurt = baseline
 ASSUMPTIONS = {
-    "city_share":        {"Berlin": .28, "Hamburg": .16, "Munich": .17, "Cologne": .13, "Frankfurt": .13, "Stuttgart": .13},
-    "median_cold_rent":  {"Berlin": 850, "Hamburg": 900, "Munich": 1150, "Cologne": 850, "Frankfurt": 1000, "Stuttgart": 950},
+    "city_share":        {"Munich": .55, "Frankfurt": .45},
+    "median_cold_rent":  {"Munich": 1150, "Frankfurt": 1000},
     "deposit_rule":      "deposit = 3 x cold rent (legal maximum in Germany), rounded to EUR 50",
     "buffer":            0.93,
     # true effects used to simulate the data (the regression should recover them)
     "refund_months":     {"intercept": 2.4, "per_tenancy_year": 0.12, "per_late_payment": 0.25, "per_1000_eur": 0.10,
-                          "city": {"Frankfurt": 0.0, "Berlin": 0.6, "Hamburg": 0.1, "Munich": 0.3, "Cologne": 0.2, "Stuttgart": -0.1},
+                          "city": {"Frankfurt": 0.0, "Munich": 0.3},
                           "noise_sd": 0.8, "min": 1, "max": 12},
     "deduction_share":   {"intercept": 0.02, "per_tenancy_year": 0.006, "per_late_payment": 0.015, "per_1000_eur": -0.002,
-                          "city": {"Frankfurt": 0.0, "Berlin": 0.005, "Hamburg": 0.0, "Munich": 0.008, "Cologne": 0.003, "Stuttgart": -0.002},
+                          "city": {"Frankfurt": 0.0, "Munich": 0.008},
                           "noise_sd": 0.03, "min": 0.0, "max": 0.6},
 }
 PRICING = {"apr": 0.069, "handling_eur": 9, "per_month_eur": 5, "loss_share": 0.5, "fee_min": 19, "fee_max": 149}

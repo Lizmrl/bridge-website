@@ -3,7 +3,7 @@
   var $=function(id){return document.getElementById(id);};
 
   /* announcement bar */
-  var a=$('annc'),k='bridgeAnnc2';
+  var a=$('annc'),k='bridgeAnnc3';
   if(a){try{if(localStorage.getItem(k)!=='x')a.hidden=false;}catch(e){a.hidden=false;}
     $('anncX').addEventListener('click',function(){a.hidden=true;try{localStorage.setItem(k,'x');}catch(e){}});}
 

@@ -21,16 +21,6 @@ end $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute function handle_new_user();
 
-create table if not exists waitlist (
-  id            uuid primary key default gen_random_uuid(),
-  created_at    timestamptz not null default now(),
-  email         text not null,
-  deposit_held  text,
-  could_pay     text,
-  role          text,
-  consent       boolean not null default false
-);
-
 create table if not exists contact_messages (
   id          uuid primary key default gen_random_uuid(),
   created_at  timestamptz not null default now(),
@@ -101,7 +91,6 @@ create trigger applications_touch before update on applications for each row exe
 -- Lock the tables. The site's server functions (secret key) write everything.
 -- A logged-in user may only read their own profile and applications.
 alter table profiles        enable row level security;
-alter table waitlist        enable row level security;
 alter table contact_messages enable row level security;
 alter table applications    enable row level security;
 
@@ -125,7 +114,7 @@ order by a.created_at desc;
 -- logged-in users may only read their own rows (row level security above still applies).
 grant usage on schema public to service_role, authenticated;
 grant select, insert, update, delete on
-  profiles, waitlist, contact_messages, applications
+  profiles, contact_messages, applications
   to service_role;
 grant select on case_overview to service_role;
 grant select on profiles, applications, case_overview to authenticated;

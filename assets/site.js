@@ -3,7 +3,7 @@
   var $=function(id){return document.getElementById(id);};
 
   /* announcement bar */
-  var a=$('annc'),k='bridgeAnnc1';
+  var a=$('annc'),k='bridgeAnnc2';
   if(a){try{if(localStorage.getItem(k)!=='x')a.hidden=false;}catch(e){a.hidden=false;}
     $('anncX').addEventListener('click',function(){a.hidden=true;try{localStorage.setItem(k,'x');}catch(e){}});}
 
@@ -60,15 +60,6 @@
   /* save to the database (see assets/app.js); resolves true when saved */
   var saveFirst=function(type,row){return window.bridgeSave?window.bridgeSave(type,row):Promise.resolve(false);};
 
-  /* waitlist */
-  var wl=$('wl');
-  if(wl)wl.addEventListener('submit',function(e){e.preventDefault();var f=this,b=f.querySelector('button[type=submit]'),d={};
-    new FormData(f).forEach(function(v,key){d[key]=v;});
-    var w={};['email','deposit_held','could_pay','role','consent'].forEach(function(key){w[key]=d[key];});
-    b.disabled=true;b.textContent='Sending…';
-    var done=function(ok){f.style.display='none';$('thanks').style.display='block';
-      if(!ok)document.querySelector('#thanks p').textContent='Saved in this preview. Sign-ups are stored once the site is connected to its database.';};
-    saveFirst('waitlist',w,d).then(done);});
 
   /* contact form */
   var cf=$('contactForm');

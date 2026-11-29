@@ -1,4 +1,4 @@
-// POST /api/save  { type: "waitlist" | "application", data: {...} }
+// POST /api/save  { type: "contact" | "application", data: {...} }
 // Saves form fields to the database. Only known columns are accepted and each is cast to its type.
 import { json, validCase } from "../lib/shared.mjs";
 import { dbOn, insert, upsert, mayUseCase } from "../lib/db.mjs";
@@ -11,7 +11,6 @@ const date = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? v : null);
 const bool = (v) => v === true || v === "yes" || v === "on" || v === "true";
 
 const CONTACT = { name: str(120), email: str(200), topic: str(40), message: str(3000), consent: bool };
-const WAITLIST = { email: str(200), deposit_held: str(60), could_pay: str(60), role: str(60), consent: bool };
 const APPLICATION = {
   first_name: str(80), last_name: str(80), email: str(200), phone: str(40), birth_date: date, current_address: str(200),
   old_deposit: int, new_deposit: int, move_out: date, move_in: date,
@@ -40,13 +39,6 @@ export default async (req) => {
       if (!row.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return json({ error: "Valid email required" }, 400);
       if (!row.consent) return json({ error: "Consent required" }, 400);
       await insert("contact_messages", row);
-      return json({ saved: true });
-    }
-    if (b.type === "waitlist") {
-      const row = pick(WAITLIST, data);
-      if (!row.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return json({ error: "Valid email required" }, 400);
-      if (!row.consent) return json({ error: "Consent required" }, 400);
-      await insert("waitlist", row);
       return json({ saved: true });
     }
     if (b.type === "application") {

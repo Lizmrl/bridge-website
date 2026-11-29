@@ -6,7 +6,7 @@ A student project from the HSG FinTech course 2026. Live at https://bridgeliving
 
 | Path | What it is |
 |---|---|
-| `index.html` | Home page: hero, the problem, the app, calculator, how it works, tenants and landlords, security, waitlist |
+| `index.html` | Home page: hero, the problem, the app, calculator, how it works, tenants and landlords, security |
 | `questions.html` | FAQ with the contact form underneath |
 | `team.html` | The team |
 | `legal.html`, `privacy.html`, `terms.html` | Legal notice, privacy policy, terms of use. Fill in the yellow placeholders. |
@@ -23,7 +23,7 @@ A student project from the HSG FinTech course 2026. Live at https://bridgeliving
 | Website, calculator, announcement bar | Real |
 | Create account, log in, reset password | Real (Supabase Auth) |
 | Application, saved at every *Continue* and resumable via *My case* | Real (Supabase) |
-| Waitlist and contact form | Real, saved in Supabase |
+| Contact form | Real, saved in Supabase |
 | ID check, bank connection, document review, landlord agreements, e-signature | Simulated with buttons |
 | Uploaded files | Stay on the user's device; only file names are saved |
 
@@ -47,10 +47,10 @@ Every push to `main` redeploys the site.
 In Supabase's *Table Editor*:
 - `profiles`: one row per account
 - `applications`: one row per case. `last_step` shows progress; `status` becomes `submitted` once signed.
-- `waitlist`, `contact_messages`
+- `contact_messages`
 - `case_overview`: one line per case, for presenting
 
 ## Changing things
 
 - **Fees:** the `PRICING` object at the top of `assets/app.js`.
-- **Announcement bar:** search for `annc` in the HTML pages. To show it again to people who closed it, change `bridgeAnnc1` in `assets/site.js`.
+- **Announcement bar:** search for `annc` in the HTML pages. To show it again to people who closed it, change `bridgeAnnc2` in `assets/site.js`.

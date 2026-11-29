@@ -12,6 +12,7 @@ const date = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? v : null);
 const bool = (v) => v === true || v === "yes" || v === "on" || v === "true";
 
 const CONTACT = { name: str(120), email: str(200), topic: str(40), message: str(3000), consent: bool };
+const NEWER_COLUMNS = ["city", "tenancy_years", "predicted_refund_months", "predicted_deduction_share", "pricing"];
 const APPLICATION = {
   first_name: str(80), last_name: str(80), email: str(200), phone: str(40), birth_date: date, current_address: str(200),
   old_deposit: int, new_deposit: int, move_out: date, move_in: date,
@@ -55,7 +56,15 @@ export default async (req) => {
           predicted_refund_months: q.months, predicted_deduction_share: q._risk.expected_deduction_share, pricing: q._risk });
       }
       if (b.submit) { row.status = "submitted"; row.submitted_at = new Date().toISOString(); }
-      await upsert("applications", row, "case_id");
+      try {
+        await upsert("applications", row, "case_id");
+      } catch (e) {
+        // Columns added later (see supabase/schema.sql) may not exist yet: save the rest instead of failing.
+        if (!/PGRST204|42703|column/i.test(String(e.message))) throw e;
+        console.warn("Saving without newer columns:", e.message);
+        for (const k of NEWER_COLUMNS) delete row[k];
+        await upsert("applications", row, "case_id");
+      }
       return json({ saved: true, case_id: data.case_id });
     }
     return json({ error: "Unknown type" }, 400);

@@ -35,13 +35,14 @@
 <tr><td>You create an account</td><td>First and last name, email address, password. The password is stored only in encrypted (hashed) form.</td><td>To give you an account and keep your application private. Steps before a contract (Art. 6(1)(b)).</td></tr>
 <tr><td>You fill in the application</td><td>Name, email, phone, date of birth, address, both deposits, move dates, your landlords' names and email addresses, the new address, your answers and consents, your typed signature</td><td>To prepare your offer and show your case. Steps before a contract (Art. 6(1)(b)).</td></tr>
 </tbody></table></div>
-<p>The identity check, bank connection, landlord agreements and e-signature are simulated in this prototype. We don't collect ID documents, bank data or signatures from landlords, and we don't contact your landlords. The bank connection runs in test mode with demo data: no real bank is contacted.</p>
+<p>The bank connection runs in test mode, and landlord agreements and the e-signature are simulated. We don't collect bank data or signatures from landlords, and we don't contact your landlords. The ID check is done by Stripe; Bridge only receives the result, not the images.</p>
 
 <h2>4. Who processes your data for us</h2>
 <p>We use these service providers. They process data only on our instructions.</p>
 <ul>
 <li><b>Netlify</b> (USA): hosts the website and runs its server functions.</li>
 <li><b>Supabase</b> (USA; database in Ireland (EU)): accounts, applications, uploaded documents and contact messages. Also sends account emails such as password resets.</li>
+<li><b>Stripe</b> (Ireland and USA): checks your ID document and selfie when you verify your identity. Test mode in this prototype.</li>
 <li><b>Google Fonts</b> (Google, USA) and <b>jsDelivr</b> (CDN): deliver the typeface and a program library. Your browser connects to them, which transmits your IP address.</li>
 </ul>
 <p>Some providers are in the USA. Where there is no adequacy decision for a transfer, it relies on the provider's certification under the EU-US Data Privacy Framework (and its Swiss extension) or on standard contractual clauses.</p>

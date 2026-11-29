@@ -12,7 +12,7 @@ A student project from the HSG FinTech course 2026. Live at https://bridgeliving
 | `legal.html`, `privacy.html`, `terms.html` | Legal notice, privacy policy, terms of use. Fill in the yellow placeholders. |
 | `assets/site.css`, `assets/site.js` | Shared design and page behaviour |
 | `assets/app.js` | The application flow and accounts. Loaded on every page. |
-| `netlify/functions/` | Small server functions: `config` (login settings), `quote` (price for a case), `save` (writes to the database and recalculates the price), `my-case` (loads the user's application) |
+| `netlify/functions/` | Small server functions: `config` (login settings), `quote` (price for a case), `identity` (Stripe ID check), `save` (writes to the database and recalculates the price), `my-case` (loads the user's application) |
 | `netlify/lib/` | Helpers for the functions: login check and database access |
 | `supabase/schema.sql` | Database tables, access rules and permissions |
 | `model/` | Internal pricing model: training script, synthetic data, validation report (not served on the site) |
@@ -27,7 +27,8 @@ A student project from the HSG FinTech course 2026. Live at https://bridgeliving
 | Contact form | Real, saved in Supabase |
 | Document uploads | Real: stored privately in Supabase Storage (`documents` bucket, one folder per user) |
 | Bank connection | Test mode: bank picker, test login and demo transactions; no real bank is contacted |
-| ID check, landlord agreements, e-signature | Simulated with buttons |
+| ID check | Stripe Identity (ID + selfie) in test mode once `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` (test keys) are set; otherwise a simulated button |
+| Landlord agreements, e-signature | Simulated with buttons |
 
 Everything runs on free plans: Netlify (300 credits a month, 15 per deploy) and Supabase (pauses after a week without activity, so open the dashboard before presenting).
 
@@ -41,6 +42,8 @@ Everything runs on free plans: Netlify (300 credits a month, 15 per deploy) and 
 | `SUPABASE_URL` | `https://<project-id>.supabase.co` |
 | `SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` |
 | `SUPABASE_SECRET_KEY` | `sb_secret_…`, marked secret |
+
+Optional, for the real ID check in test mode: add `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`) and `STRIPE_SECRET_KEY` (`sk_test_…`) from the Stripe dashboard, with test mode switched on.
 
 Every push to `main` redeploys the site.
 

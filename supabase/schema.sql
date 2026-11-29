@@ -140,3 +140,13 @@ select a.case_id, a.user_id, a.created_at, a.status, a.last_step,
        a.submitted_at
 from applications a
 order by a.created_at desc;
+
+-- Newer Supabase projects don't grant table access automatically.
+-- The site's server (secret key = service_role) reads and writes everything;
+-- logged-in users may only read their own rows (row level security above still applies).
+grant usage on schema public to service_role, authenticated;
+grant select, insert, update, delete on
+  profiles, waitlist, contact_messages, applications, document_checks
+  to service_role;
+grant select on case_overview to service_role;
+grant select on profiles, applications, document_checks, case_overview to authenticated;

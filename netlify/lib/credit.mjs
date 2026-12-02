@@ -52,5 +52,3 @@ export function creditPD(p = {}) {
   return { pd: sig(logit), logit, parts, version: S.version };
 }
 
-// Range shown before the applicant has given any credit information
-export const PD_RANGE = { low: 0.015, high: 0.25 };

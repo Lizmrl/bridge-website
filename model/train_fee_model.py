@@ -20,7 +20,7 @@ Approach (standard credit-risk practice)
 4. Price          set in netlify/lib/pricing.mjs (TERMS): flat fee + credit fee by band + interest by band; see MODEL_REPORT.md
                   floored, and capped at one year of a deposit-guarantee insurance premium
                   (so Bridge always costs less than the usual alternative)
-Bank interest is charged by the partner bank: guarantee x APR x predicted months / 12.
+Interest is charged by the partner bank at the consumer rate adjusted by credit band (TERMS in pricing.mjs).
 
 Validation: 80/20 train/test split; RMSE and R² for regressions, AUC and calibration for the logistic model.
 
@@ -61,19 +61,15 @@ ASSUMPTIONS = {   # used only to simulate the data; the regressions estimate the
     "deduction_any": {"intercept": -1.35, "tenancy": 0.09, "late": 0.45, "munich": 0.15, "per_1000": -0.03},
     "deduction_size_log": {"intercept": math.log(0.07), "tenancy": 0.04, "late": 0.12, "munich": 0.05, "per_1000": -0.02, "sd": 0.55},
 }
+# Risk inputs for pricing. Fees and interest are set in TERMS in netlify/lib/pricing.mjs.
 PRICING = {
-    "apr": 0.069,                 # partner bank interest, placeholder until the bank confirms
     "buffer": 0.93,               # Bridge guarantees 93% of the old deposit
-    "handling_eur": 9.0,          # one-off case handling
-    "servicing_eur_per_month": 4.0,   # following the case until the refund
     "tenant_pd_intercept": -3.4,  # logistic: base ~3% of tenants don't repay a shortfall (assumption)
     "tenant_pd_late": 0.55,       # each late rent payment raises that probability
     "tenant_lgd": 0.6,            # 40% recovered through collection (assumption)
     "landlord_pd": 0.004,         # old landlord never refunds: insolvency, fraud (assumption)
     "landlord_lgd": 0.5,
     "margin": 0.25,               # on expected loss
-    "fee_min_eur": 19.0,
-    "insurance_rate": SOURCES["insurance_rate"],   # cap: one year of deposit-guarantee insurance on the guarantee
 }
 
 

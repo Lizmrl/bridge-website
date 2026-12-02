@@ -40,7 +40,7 @@ Eight steps, then the case page. Anyone can start; the account is created in ste
 | Website, calculator, announcement bar | Real |
 | Create account, log in, reset password | Real (Supabase Auth) |
 | Application, saved at every *Continue* and resumable via *My case* | Real (Supabase) |
-| Fee for each case, including the credit scorecard | Real, calculated on the server |
+| Price for each case: flat fee, credit fee and interest by credit band | Real, calculated on the server |
 | Contact form | Real, saved in Supabase |
 | Document uploads | Real: stored privately in Supabase Storage (`documents` bucket, one folder per user) |
 | Bank connection | Test mode: bank picker, test login and demo transactions; no real bank is contacted |
@@ -74,5 +74,7 @@ In Supabase's *Table Editor*:
 
 ## Changing things
 
-- **Fees:** calculated on the server for each case by `netlify/lib/pricing.mjs` from the model in `model/` (refund time and deductions, see `model/MODEL_REPORT.md`; to retrain: `python3 model/train_fee_model.py`) and the credit scorecard in `netlify/lib/credit.mjs` (the tenant's probability of not repaying, from SCHUFA score, rent burden, debt, employment and a few more answers).
+- **Prices:** calculated on the server for each case by `netlify/lib/pricing.mjs`. The credit scorecard in `netlify/lib/credit.mjs` gives the tenant's probability of not repaying (from SCHUFA score, rent burden, debt, employment and a few more answers) and with it a credit band A–E. The band sets the credit fee and the interest rate. The flat fee (€25), the fee and rate for each band, the standard consumer rate (8.91%, Bundesbank) and the bank commission (20% of interest) are all in `TERMS` at the top of that file.
+- **Pricing model:** refund time and deductions, see `model/MODEL_REPORT.md`. To retrain: `python3 model/train_fee_model.py`.
+- **Team photos:** `assets/team/`, 640 × 800 pixels, referenced in `team.html`.
 - **Announcement bar:** search for `annc` in the HTML pages. To show it again to people who closed it, change `bridgeAnnc3` in `assets/site.js`.

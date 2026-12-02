@@ -93,4 +93,3 @@ export function priceRange(args) {
   const pair = (k) => ({ low: lo[k], high: hi[k] });
   return { rate: pair("rate"), credit_fee: pair("credit_fee"), fee: pair("fee"), interest: pair("interest"), total: pair("total") };
 }
-export const feeRange = (args) => priceRange(args).fee;

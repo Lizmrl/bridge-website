@@ -96,3 +96,6 @@
   var tp=new URLSearchParams(location.search).get('topic');
   if(cf&&tp){var r=cf.querySelector('input[name=topic][value="'+tp+'"]');if(r)r.checked=true;}
 })();
+
+/* problem chart: on phones the chart scrolls sideways; start at the move */
+document.querySelectorAll('.tlscroll').forEach(function(e){if(e.scrollWidth>e.clientWidth)e.scrollLeft=130;});

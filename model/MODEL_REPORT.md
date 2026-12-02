@@ -56,7 +56,9 @@ R² is modest by design: the simulated outcomes contain realistic case-to-case n
 - **Flat fee** to Bridge = €25 for every case (checks, contract, servicing).
 - **Credit fee** to Bridge = share of the guarantee by band (A 0.25%, B 0.35%, C 0.6%, D 0.9%, E 1.5%), never below expected loss × (1 + 25% margin).
   - Flat and credit fee together never exceed one year of deposit-guarantee insurance (4.5% of the guarantee).
-- Terms live in `TERMS` in `netlify/lib/pricing.mjs`. On a €1,500 deposit across the 5,000 synthetic cases: average Bridge fees €30.80 (€25 flat + €5.80 credit fee), average interest €40.90.
+- **Bank commission** to Bridge = 50% of the interest, paid by the partner bank as broker commission (assumption until the bank agrees). Not charged to the tenant; stored per case as `bridge_revenue_eur` in the internal pricing record.
+- **Bridge revenue per move** = flat fee + credit fee + bank commission.
+- Terms live in `TERMS` in `netlify/lib/pricing.mjs`. On a €1,500 deposit across the 5,000 synthetic cases: average Bridge fees €30.80 (€25 flat + €5.80 credit fee), average interest €40.90, bank commission €20.45, so revenue €51.25 per move. At 20,000 customers (SOM) that is €1.02M a year.
 
 ## Sources used for calibration
 

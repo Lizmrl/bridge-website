@@ -13,6 +13,7 @@ export const TERMS = {
   base_rate: 0.0891,
   flat_fee: 25,
   fee_cap_share: 0.045,          // all Bridge fees together stay below what deposit insurers charge per year
+  bank_commission_share: 0.5,    // share of the interest the partner bank pays Bridge as broker commission (assumption, to agree)
   bands: [                       // up to this default probability: band, interest adjustment, credit fee as a share of the guarantee
     { band: "A", label: "very good", max_pd: 0.02, rate_adj: -0.020, fee_share: 0.0025 },
     { band: "B", label: "good",      max_pd: 0.04, rate_adj: -0.010, fee_share: 0.0035 },
@@ -80,6 +81,8 @@ export function quote({ oldDeposit, newDeposit, city, years, late, profile, pd, 
     _risk: { p_deduction: +pAny.toFixed(4), expected_deduction_share: +expectedShare.toFixed(4),
              expected_shortfall_eur: +ead.toFixed(2), pd_tenant: +pdTenant.toFixed(4),
              expected_loss_eur: +(elTenant + elLandlord).toFixed(2), model_version: M.version, terms: TERMS.version,
+             bank_commission_eur: +(interest * TERMS.bank_commission_share).toFixed(2),
+             bridge_revenue_eur: +(fee + interest * TERMS.bank_commission_share).toFixed(2),
              ...(credit ? { credit_logit: +credit.logit.toFixed(3), credit_parts: credit.parts, scorecard: credit.version } : {}) },
   };
 }

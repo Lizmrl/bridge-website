@@ -47,13 +47,16 @@ R² is modest by design: the simulated outcomes contain realistic case-to-case n
 
 ## Pricing
 
-- **Bank interest** (partner bank) = guarantee × 6.9% × predicted months ÷ 12
+- **Credit band** A–E from the tenant's default probability (scorecard in `netlify/lib/credit.mjs`): A up to 2%, B 4%, C 8%, D 15%, E above.
+- **Interest** (partner bank) = guarantee × rate × predicted months ÷ 12
+  - Rate = standard consumer rate 8.91% (Bundesbank, new consumer loans to households, effective rate, September 2026) adjusted by band: A −2.0, B −1.0, C 0, D +1.5, E +3.0 percentage points.
 - **Expected loss, tenant** = P(deduction) × E[deduction above the 7% buffer] × PD × LGD 60%
-  - PD = logistic(-3.4 + 0.55 × late payments): about 3% with no late payments
   - E[excess] uses the log-normal closed form (the same maths as a call option)
 - **Expected loss, landlord** = 0.4% × 50% × guarantee
-- **Bridge fee** = €9 handling + €4 × predicted months + expected loss × (1 + 25% margin)
-  - At least €19, and never more than one year of deposit-guarantee insurance (4.5% of the guarantee).
+- **Flat fee** to Bridge = €25 for every case (checks, contract, servicing).
+- **Credit fee** to Bridge = share of the guarantee by band (A 0.25%, B 0.35%, C 0.6%, D 0.9%, E 1.5%), never below expected loss × (1 + 25% margin).
+  - Flat and credit fee together never exceed one year of deposit-guarantee insurance (4.5% of the guarantee).
+- Terms live in `TERMS` in `netlify/lib/pricing.mjs`. On a €1,500 deposit across the 5,000 synthetic cases: average Bridge fees €30.80 (€25 flat + €5.80 credit fee), average interest €40.90.
 
 ## Sources used for calibration
 

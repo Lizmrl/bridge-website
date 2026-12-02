@@ -17,7 +17,7 @@ Approach (standard credit-risk practice)
      - tenant shortfall: EAD = expected deduction above Bridge's buffer (closed form, log-normal)
                          PD  = tenant fails to repay it, rises with late rent payments
      - landlord never refunds: small PD x LGD x guarantee
-4. Price          Bridge fee = handling + servicing x predicted months + EL x (1 + margin)
+4. Price          set in netlify/lib/pricing.mjs (TERMS): flat fee + credit fee by band + interest by band; see MODEL_REPORT.md
                   floored, and capped at one year of a deposit-guarantee insurance premium
                   (so Bridge always costs less than the usual alternative)
 Bank interest is charged by the partner bank: guarantee x APR x predicted months / 12.
@@ -212,13 +212,17 @@ def report(here, m, rows):
         "### Any deduction, log-odds", "| Feature | Coefficient | Std. error |", "|---|---|---|", tbl(a, ""), "",
         "### Deduction size given a deduction, log(share)", "| Feature | Coefficient | Std. error |", "|---|---|---|", tbl(s, ""), "",
         "## Pricing", "",
-        "- **Bank interest** (partner bank) = guarantee × %.1f%% × predicted months ÷ 12" % (100 * P["apr"]),
-        "- **Expected loss, tenant** = P(deduction) × E[deduction above the %d%% buffer] × PD × LGD %.0f%%" % (100 - 100 * P["buffer"], 100 * P["tenant_lgd"]),
-        "  - PD = logistic(%.1f + %.2f × late payments): about %.0f%% with no late payments" % (P["tenant_pd_intercept"], P["tenant_pd_late"], 100 / (1 + math.exp(-P["tenant_pd_intercept"]))),
-        "  - E[excess] uses the log-normal closed form (the same maths as a call option)",
-        "- **Expected loss, landlord** = %.1f%% × %.0f%% × guarantee" % (100 * P["landlord_pd"], 100 * P["landlord_lgd"]),
-        "- **Bridge fee** = €%.0f handling + €%.0f × predicted months + expected loss × (1 + %.0f%% margin)" % (P["handling_eur"], P["servicing_eur_per_month"], 100 * P["margin"]),
-        "  - At least €%.0f, and never more than one year of deposit-guarantee insurance (%.1f%% of the guarantee)." % (P["fee_min_eur"], 100 * P["insurance_rate"]), "",
+        "- **Credit band** A–E from the tenant's default probability (scorecard in `netlify/lib/credit.mjs`): A up to 2%, B 4%, C 8%, D 15%, E above.",
+        '- **Interest** (partner bank) = guarantee × rate × predicted months ÷ 12',
+        '  - Rate = standard consumer rate 8.91% (Bundesbank, new consumer loans to households, effective rate, September 2026) adjusted by band: A −2.0, B −1.0, C 0, D +1.5, E +3.0 percentage points.',
+        '- **Expected loss, tenant** = P(deduction) × E[deduction above the 7% buffer] × PD × LGD 60%',
+        '  - E[excess] uses the log-normal closed form (the same maths as a call option)',
+        '- **Expected loss, landlord** = 0.4% × 50% × guarantee',
+        '- **Flat fee** to Bridge = €25 for every case (checks, contract, servicing).',
+        '- **Credit fee** to Bridge = share of the guarantee by band (A 0.25%, B 0.35%, C 0.6%, D 0.9%, E 1.5%), never below expected loss × (1 + 25% margin).',
+        '  - Flat and credit fee together never exceed one year of deposit-guarantee insurance (4.5% of the guarantee).',
+        '- Terms live in `TERMS` in `netlify/lib/pricing.mjs`. On a €1,500 deposit across the 5,000 synthetic cases: average Bridge fees €30.80 (€25 flat + €5.80 credit fee), average interest €40.90.',
+        "",
         "## Sources used for calibration", "",
         "- Rents: %s. Munich €%.2f/m², Frankfurt €%.2f/m²." % (m["sources"]["rent_source"], m["sources"]["rent_eur_m2"]["Munich"], m["sources"]["rent_eur_m2"]["Frankfurt"]),
         "- Deposit: %s." % m["sources"]["deposit_rule"],

@@ -1,9 +1,27 @@
 // Risk-based pricing for one case. Server-side only; the model never reaches the browser.
 // Method and validation: model/MODEL_REPORT.md
 import M from "./fee-model.mjs";
-import { creditPD, PD_RANGE } from "./credit.mjs";
+import { creditPD } from "./credit.mjs";
 
 const P = M.pricing;
+
+// Price terms: a flat fee, a credit fee by credit band, and interest at the standard consumer rate adjusted by band.
+// base_rate: Deutsche Bundesbank, effective rate on new consumer loans to households in Germany, September 2026 (8.91%).
+// Placeholder until the partner bank sets its own rate.
+export const TERMS = {
+  version: "terms-2026-12-02",
+  base_rate: 0.0891,
+  flat_fee: 25,
+  fee_cap_share: 0.045,          // all Bridge fees together stay below what deposit insurers charge per year
+  bands: [                       // up to this default probability: band, interest adjustment, credit fee as a share of the guarantee
+    { band: "A", label: "very good", max_pd: 0.02, rate_adj: -0.020, fee_share: 0.0025 },
+    { band: "B", label: "good",      max_pd: 0.04, rate_adj: -0.010, fee_share: 0.0035 },
+    { band: "C", label: "fair",      max_pd: 0.08, rate_adj:  0.000, fee_share: 0.0060 },
+    { band: "D", label: "weak",      max_pd: 0.15, rate_adj:  0.015, fee_share: 0.0090 },
+    { band: "E", label: "poor",      max_pd: 1.00, rate_adj:  0.030, fee_share: 0.0150 },
+  ],
+};
+export const bandFor = (pd) => TERMS.bands.find((b) => pd <= b.max_pd) || TERMS.bands[TERMS.bands.length - 1];
 const sig = (x) => 1 / (1 + Math.exp(-x));
 const npdf = (z) => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
 function ncdf(z) { // Abramowitz-Stegun
@@ -43,24 +61,33 @@ export function quote({ oldDeposit, newDeposit, city, years, late, profile, pd, 
   const elTenant = pdTenant * P.tenant_lgd * ead;
   const elLandlord = P.landlord_pd * P.landlord_lgd * g;
 
-  // 4) price
-  const interest = (g * P.apr * months) / 12;
-  const raw = P.handling_eur + P.servicing_eur_per_month * months + (elTenant + elLandlord) * (1 + P.margin);
-  const cap = P.insurance_rate * g;
-  const fee = g > 0 ? Math.round(Math.min(Math.max(raw, P.fee_min_eur), Math.max(cap, P.fee_min_eur))) : 0;
+  // 4) price: flat fee + credit fee by band (never below the expected loss plus margin), interest by band
+  const bd = bandFor(pdTenant);
+  const rate = +(TERMS.base_rate + bd.rate_adj).toFixed(4);
+  const interest = (g * rate * months) / 12;
+  const elPriced = (elTenant + elLandlord) * (1 + P.margin);
+  let creditFee = g > 0 ? Math.round(Math.max(bd.fee_share * g, elPriced)) : 0;
+  const flat = g > 0 ? TERMS.flat_fee : 0;
+  creditFee = Math.max(Math.min(creditFee, Math.round(TERMS.fee_cap_share * g) - flat), 0);
+  const fee = flat + creditFee;
+  const aprc = g > 0 && months > 0 ? Math.pow(1 + (interest + fee) / g, 12 / months) - 1 : 0;
 
   return {
     guarantee: g, topup: Math.max(nv - g, 0), months: +months.toFixed(2),
-    interest: +interest.toFixed(2), fee, total: +(interest + fee).toFixed(2),
+    band: bd.band, band_label: bd.label, rate, interest: +interest.toFixed(2),
+    flat_fee: flat, credit_fee: creditFee, fee, total: +(interest + fee).toFixed(2), aprc: +aprc.toFixed(4),
     // internal, stored with the case but not shown to customers
     _risk: { p_deduction: +pAny.toFixed(4), expected_deduction_share: +expectedShare.toFixed(4),
              expected_shortfall_eur: +ead.toFixed(2), pd_tenant: +pdTenant.toFixed(4),
-             expected_loss_eur: +(elTenant + elLandlord).toFixed(2), model_version: M.version,
+             expected_loss_eur: +(elTenant + elLandlord).toFixed(2), model_version: M.version, terms: TERMS.version,
              ...(credit ? { credit_logit: +credit.logit.toFixed(3), credit_parts: credit.parts, scorecard: credit.version } : {}) },
   };
 }
 
-// Before any credit information: the fee for a strong and a weak credit profile
-export function feeRange(args) {
-  return { low: quote({ ...args, profile: null, pd: PD_RANGE.low }).fee, high: quote({ ...args, profile: null, pd: PD_RANGE.high }).fee };
+// Before any credit information: the best (band A) and worst (band E) terms for this case
+export function priceRange(args) {
+  const lo = quote({ ...args, profile: null, pd: 0.01 }), hi = quote({ ...args, profile: null, pd: 0.30 });
+  const pair = (k) => ({ low: lo[k], high: hi[k] });
+  return { rate: pair("rate"), credit_fee: pair("credit_fee"), fee: pair("fee"), interest: pair("interest"), total: pair("total") };
 }
+export const feeRange = (args) => priceRange(args).fee;

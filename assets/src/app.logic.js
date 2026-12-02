@@ -1,9 +1,10 @@
 /* ===== Pricing shown in the browser =====
-   apr     partner bank's annual interest rate (placeholder until the bank confirms)
+   rate    standard consumer rate (Bundesbank, new consumer loans, Sept 2026); the server adjusts it by credit band
+   flat    flat fee to Bridge for every case
    months  fallback wait for the old refund when the server can't be reached
    buffer  share of the old deposit Bridge guarantees, the rest covers deductions
    The fee itself is calculated on the server (/api/quote); the model is never sent to the browser. */
-var PRICING={apr:0.069,months:4,buffer:0.93};
+var PRICING={rate:0.0891,flat:25,months:4,buffer:0.93};
 window.BRIDGE_PRICING=PRICING;
 (function(){
   var $=function(id){return document.getElementById(id);};
@@ -11,16 +12,19 @@ window.BRIDGE_PRICING=PRICING;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
   function fmt(d){return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
   function addMonths(d,m){var x=new Date(d);x.setMonth(x.getMonth()+m);return x;}
+  var pc=function(x){return (x*100).toFixed(1)+'%';};
+  var span=function(r,f){f=f||function(x){return eur(Math.round(x));};return r?(r.low===r.high?f(r.low):f(r.low)+' – '+f(r.high)):'–';};
   function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
   var forms=document.forms;
 
   /* ---------- prices from the server ---------- */
-  function base(ov,nv){var g=Math.min(Math.round(ov*PRICING.buffer/50)*50,nv);return {g:g,t:Math.max(nv-g,0),i:null,f:null,c:null,months:null,range:null};}
+  function base(ov,nv){var g=Math.min(Math.round(ov*PRICING.buffer/50)*50,nv);return {g:g,t:Math.max(nv-g,0),i:null,f:null,c:null,months:null,range:null,rate:null,band:null,flat:null,cf:null,aprc:null};}
   function price(ov,nv,o){
     var q=base(ov,nv);o=o||{};
     return fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({oldDeposit:ov,newDeposit:nv,city:o.city,years:o.years,profile:o.profile||null})})
       .then(function(r){if(!r.ok)throw 0;return r.json();})
-      .then(function(j){q.g=j.guarantee;q.t=j.topup;q.i=j.interest;q.f=j.fee;q.c=j.total;q.months=j.months;q.range=j.fee_range||null;return q;})
+      .then(function(j){q.g=j.guarantee;q.t=j.topup;q.i=j.interest;q.f=j.fee;q.c=j.total;q.months=j.months;q.range=j.range||null;
+        q.rate=j.rate;q.band=j.band;q.bandLabel=j.band_label;q.flat=j.flat_fee;q.cf=j.credit_fee;q.aprc=j.aprc;return q;})
       .catch(function(){return q;});
   }
   window.bridgeQuote=base;
@@ -37,17 +41,19 @@ window.BRIDGE_PRICING=PRICING;
     if(!$('old'))return;
     clearTimeout(calcT);
     calcT=setTimeout(function(){
-      var n=++calcSeq;document.querySelectorAll('.out dd.intEur,.out dd.feeEur,.out dd.costEur').forEach(function(e){e.classList.add('wait');});
+      var n=++calcSeq;document.querySelectorAll('.out dd.intEur,.out dd.cfEur,.out dd.costEur').forEach(function(e){e.classList.add('wait');});
       price(Math.max(+$('old').value||0,0),Math.max(+$('new').value||0,0),{city:$('calcCity')?$('calcCity').value:'',years:$('calcYrs')?parseFloat($('calcYrs').value):3})
       .then(function(q){if(n!==calcSeq)return;
         document.querySelectorAll('.out dd').forEach(function(e){e.classList.remove('wait');});
-        if(q.f==null){setAll('monTxt','4');setAll('intEur','–');setAll('feeEur','–');setAll('costEur','–');return;}
-        setAll('monTxt',q.months.toFixed(1));setAll('intEur',eur(q.i));setAll('feeEur',eur(q.f));setAll('costEur',eur(q.c));
+        if(q.f==null||!q.range){setAll('monTxt','4');setAll('rateTxt','–');setAll('intEur','–');setAll('cfEur','–');setAll('costEur','–');return;}
+        setAll('monTxt',q.months.toFixed(1));setAll('rateTxt',span(q.range.rate,pc));setAll('flatEur',eur(q.flat));
+        setAll('intEur',span(q.range.interest));setAll('cfEur',span(q.range.credit_fee));setAll('costEur',span(q.range.total));
       });
     },250);
   }
   if($('old')){['old','new','calcCity','calcYrs'].forEach(function(id){if($(id))$(id).addEventListener('input',calcFees);});calcFees();}
-  document.querySelectorAll('.aprTxt').forEach(function(e){e.textContent=(PRICING.apr*100).toFixed(1)+'%';});
+  document.querySelectorAll('.baseRate').forEach(function(e){e.textContent=pc(PRICING.rate);});
+  document.querySelectorAll('.flatEur').forEach(function(e){e.textContent=eur(PRICING.flat);});
 
   /* ---------- application ---------- */
   var ap=$('ap'),form=$('apForm'),secs=[].slice.call(form.querySelectorAll('.ap-s')),lis=[].slice.call($('apSteps').children),cur=0,last=null;
@@ -165,8 +171,8 @@ window.BRIDGE_PRICING=PRICING;
     var n=++rSeq;$('range').classList.add('wait');
     price(ov,nv,{city:$('f_city').value,years:parseFloat($('f_yrs').value)}).then(function(q){if(n!==rSeq)return;$('range').classList.remove('wait');
       $('rG').textContent=eur(q.g);$('rT').textContent=eur(q.t);
-      $('rF').textContent=q.range?(q.range.low===q.range.high?eur(q.range.low):eur(q.range.low)+' – '+eur(q.range.high)):'–';
-      $('rI').textContent=q.i!=null?eur(q.i):'–';
+      $('rFl').textContent=q.flat!=null?eur(q.flat):'–';$('rF').textContent=span(q.range&&q.range.credit_fee);
+      $('rR').textContent=span(q.range&&q.range.rate,pc);$('rI').textContent=span(q.range&&q.range.interest);
     });
   }
 
@@ -288,13 +294,13 @@ window.BRIDGE_PRICING=PRICING;
       setTimeout(function(){$('offer').scrollIntoView({behavior:'smooth',block:'start'});},50);
       saveDB('application',appData(S.OFFER));return q;});
   }
-  function apr(q){if(!q.g||!q.months)return 0;return Math.pow(1+(q.i+q.f)/q.g,12/q.months)-1;}
   function paint(nv){
     $('oLbl').textContent=Q.cash?'The partner bank pays your new landlord':'Bridge guarantees to your new landlord';
     $('oGl').textContent=Q.cash?'Paid by the partner bank':'Covered by Bridge';
     $('oG').textContent=eur(Q.g);$('oG2').textContent=eur(Q.g);$('oN').textContent=eur(nv);$('oT').textContent=eur(Q.t);
-    $('oIl').textContent='Bank interest, about '+Q.months.toFixed(1)+' months at '+(PRICING.apr*100).toFixed(1)+'% a year';
-    $('oI').textContent=eur(Q.i);$('oF').textContent=eur(Q.f);$('oC').textContent=eur(Q.c);
+    $('oB').textContent=Q.band+', '+Q.bandLabel;$('oR').textContent=pc(Q.rate)+' a year';
+    $('oIl').textContent='Bank interest, about '+Q.months.toFixed(1)+' months at '+pc(Q.rate);
+    $('oI').textContent=eur(Q.i);$('oFl').textContent=eur(Q.flat);$('oCf').textContent=eur(Q.cf);$('oC').textContent=eur(Q.c);
     $('h_g').value=Q.g;$('h_t').value=Q.t;$('h_i').value=Q.i.toFixed(2);$('h_f').value=Q.f;
     var name=($('f_fn').value+' '+$('f_ln').value).trim(),pct=function(x){return (x*100).toFixed(2).replace('.',',')+' %';};
     var rows=[
@@ -303,10 +309,10 @@ window.BRIDGE_PRICING=PRICING;
       ['Total amount of credit',eur(Q.g)+(Q.cash?', paid to your new landlord\'s deposit account':', provided as a guarantee to your new landlord')],
       ['Duration','Until your old landlord refunds your deposit, expected after '+Q.months.toFixed(1)+' months, at the latest 12 months.'],
       ['Repayment','One payment: your old landlord pays your deposit refund to the creditor. If deductions exceed the 7% buffer, you pay the difference within 30 days, interest-free.'],
-      ['Total amount you will have to pay',eur(Q.g+Q.c)+' (credit '+eur(Q.g)+', interest '+eur(Q.i)+', fee '+eur(Q.f)+')'],
-      ['3. Borrowing rate',(PRICING.apr*100).toFixed(1).replace('.',',')+' % a year, fixed'],
-      ['Annual percentage rate of charge (APR)',pct(apr(Q))+'. Includes interest and the Bridge fee, for '+eur(Q.g)+' over '+Q.months.toFixed(1)+' months.'],
-      ['Costs','Fee to Bridge '+eur(Q.f)+', due with the repayment. No account or guarantee fees.'],
+      ['Total amount you will have to pay',eur(Q.g+Q.c)+' (credit '+eur(Q.g)+', interest '+eur(Q.i)+', fees '+eur(Q.f)+')'],
+      ['3. Borrowing rate',pct(Q.rate)+' a year, fixed: the standard consumer rate of '+pct(PRICING.rate)+' adjusted for your credit band '+Q.band+'.'],
+      ['Annual percentage rate of charge (APR)',pct(Q.aprc)+'. Includes interest and both Bridge fees, for '+eur(Q.g)+' over '+Q.months.toFixed(1)+' months. The APR is high because the fees are fixed and the loan is short.'],
+      ['Costs','Flat fee to Bridge '+eur(Q.flat)+' and credit fee '+eur(Q.cf)+' (band '+Q.band+'), due with the repayment. No account or guarantee fees.'],
       ['Late payment','Default interest at the legal rate (§ 288 BGB) on amounts not paid when due.'],
       ['4. Right of withdrawal','Yes, within 14 days after signing, without giving reasons.'],
       ['Early repayment','Possible at any time, free of charge.'],

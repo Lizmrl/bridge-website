@@ -65,7 +65,7 @@ legend,.lbl{font-size:13.5px;font-weight:500;color:var(--muted);margin-bottom:10
 .choice label{position:relative}
 .choice input{position:absolute;opacity:0;inset:0}
 .choice span{display:block;border:1px solid rgba(11,37,69,.16);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;background:#fff;color:var(--ink);transition:border-color .15s,background .15s,color .15s}.choice span:hover{border-color:rgba(11,37,69,.4)}
-.choice input:checked+span{border-color:var(--navy);background:var(--navy);color:#fff;font-weight:500}
+.choice input:checked+span{border-color:#8CC4FF;background:#E6F2FF;color:var(--navy);font-weight:500}
 .choice input:focus-visible+span{outline:3px solid var(--sky)}
 .money{display:flex;align-items:baseline;border-bottom:1px solid rgba(11,37,69,.22);max-width:200px;transition:border-color .2s}
 .money span{font-size:16px;font-weight:400;color:var(--muted);margin-right:6px}
@@ -198,7 +198,7 @@ footer h4{margin:0 0 8px;color:var(--ink);font-size:14px}
 .appcard h4{margin:0 0 4px;color:var(--ink);font-size:17px}.appcard .sm{font-size:13px;color:var(--muted)}
 .appcard .r{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #EEF2F6;font-size:14px}.appcard .r:last-child{border:0}
 .appcard .ok{color:var(--ok);font-weight:600}.appcard .wait{color:var(--muted)}
-.pillq{display:inline-block;border:1px solid #CDD6E2;border-radius:999px;padding:6px 12px;font-size:13px;margin:4px 4px 0 0}.pillq.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pillq{display:inline-block;border:1px solid #CDD6E2;border-radius:999px;padding:6px 12px;font-size:13px;margin:4px 4px 0 0}.pillq.sel{background:#E6F2FF;color:var(--navy);border-color:#8CC4FF;font-weight:500}
 .pbar{height:6px;border-radius:9px;background:#E6ECF3;margin-top:12px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--navy);border-radius:9px}
 .bigamt{font-size:44px;font-weight:700;letter-spacing:-.04em;color:var(--ink);line-height:1;margin:8px 0}
 .btnmini{display:block;text-align:center;background:var(--navy);color:#fff;border-radius:999px;padding:11px;font-weight:600;font-size:14px;margin-top:14px}

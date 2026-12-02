@@ -480,9 +480,6 @@ footer .wrap{grid-template-columns:calc((100% - var(--gx))*5/12) 1fr 1fr 1fr}
 .trole{font-size:18px;color:var(--navy);font-weight:500;margin:10px 0 0}
 .tprog{font-size:14.5px;color:var(--muted);margin:4px 0 24px}
 .tbio{font-size:17px;line-height:1.65;margin:0 0 14px;color:var(--text)}
-.ttxt .skills{margin-top:22px}
-.skills{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.skills li{font-size:13px;border:1px solid rgba(11,37,69,.16);border-radius:999px;padding:4px 12px;color:var(--ink)}
 .tctl{display:flex;align-items:center;gap:16px;margin-top:32px}
 .tarr{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;border:1px solid rgba(11,37,69,.18);display:flex;align-items:center;justify-content:center;color:var(--ink);transition:border-color .15s,background .15s}
 .tarr:hover{border-color:var(--navy);background:var(--mist)}.tarr:focus-visible{outline:2px solid var(--sky);outline-offset:2px}

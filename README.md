@@ -12,7 +12,7 @@ A student project from the HSG FinTech course 2026. Live at https://bridgeliving
 | `legal.html`, `privacy.html`, `terms.html` | Legal notice, privacy policy, terms of use. Fill in the yellow placeholders. |
 | `assets/site.css`, `assets/site.js` | Shared design and page behaviour |
 | `assets/app.js` | The application flow and accounts. Loaded on every page. Generated: edit `assets/src/` (markup in `ap.html`, logic in `app.logic.js`) and run `python3 assets/src/build.py` |
-| `netlify/functions/` | Small server functions: `config` (login settings), `quote` (price for a case), `identity` (Stripe ID check), `save` (writes to the database and recalculates the price), `my-case` (loads the user's application) |
+| `netlify/functions/` | Small server functions: `config` (login settings), `quote` (price for a case), `identity` (Stripe ID check), `save` (writes to the database and recalculates the price), `my-case` (loads the user's application), `cancel-case` (deletes a case and its documents so the user can start over) |
 | `netlify/lib/` | Helpers for the functions: login check and database access |
 | `supabase/schema.sql` | Database tables, access rules and permissions |
 | `model/` | Internal pricing model: training script, synthetic data, validation report (not served on the site) |

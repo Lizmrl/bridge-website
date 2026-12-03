@@ -530,6 +530,20 @@ window.BRIDGE_PRICING=PRICING;
     $('caseList').innerHTML=rows.map(function(r){return '<li class="'+r[0]+'"><i></i><span>'+esc(r[1])+'</span><small>'+r[2]+'</small></li>';}).join('');
   }
 
+  /* ---------- cancel the case and start over ---------- */
+  $('rsAsk').addEventListener('click',function(){$('rsAsk').hidden=true;$('rsConfirm').hidden=false;$('rsYes').focus();});
+  $('rsNo').addEventListener('click',function(){$('rsConfirm').hidden=true;$('rsAsk').hidden=false;$('rsMsg').hidden=true;$('rsAsk').focus();});
+  $('rsYes').addEventListener('click',function(){
+    var b=$('rsYes');b.disabled=true;b.textContent='Deleting…';$('rsMsg').hidden=true;
+    var p=AUTH.user?authFetch('/api/cancel-case',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({case_id:CASE})})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j.error||'Could not delete the case');});}):Promise.resolve();
+    p.then(function(){try{localStorage.removeItem('bridgeCase');sessionStorage.setItem('bridgeRestart','1');}catch(x){}
+      location.hash='';location.reload();})
+    .catch(function(e){b.disabled=false;b.textContent='Yes, delete this case';var m=$('rsMsg');m.hidden=false;m.textContent=(e&&e.message||'Could not delete the case')+'. Please try again.';});
+  });
+  function restartIfAsked(){var ask=false;try{ask=!!sessionStorage.getItem('bridgeRestart');sessionStorage.removeItem('bridgeRestart');}catch(x){}
+    if(ask){prefillUser();open(0);}}
+
   /* ---------- accounts (Supabase Auth) ---------- */
   var AUTH={sb:null,user:null,on:false,demo:false,pending:null,mode:'signup',stripe:null};
   var local=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -661,5 +675,5 @@ window.BRIDGE_PRICING=PRICING;
     AUTH.sb.auth.onAuthStateChange(function(ev,s){AUTH.user=s?s.user:null;header();
       if(ev==='PASSWORD_RECOVERY')auOpen('reset');});
     return AUTH.sb.auth.getSession().then(function(r){AUTH.user=r.data.session?r.data.session.user:null;header();});
-  }).catch(function(){AUTH.demo=local;header();});
+  }).catch(function(){AUTH.demo=local;header();}).then(restartIfAsked);
 })();

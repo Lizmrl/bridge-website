@@ -39,3 +39,25 @@ export async function mayUseCase(user, caseId) {
   const owner = await caseOwner(caseId);
   return owner === null || owner === user.id;
 }
+
+export const remove = (table, match) =>
+  call(`${table}?${Object.entries(match).map(([k, v]) => `${k}=eq.${encodeURIComponent(v)}`).join("&")}`, { method: "DELETE", prefer: "return=minimal" });
+
+// Private file storage (bucket "documents"): list and delete everything under a folder.
+async function storage(path, body, method = "POST") {
+  const key = env("SUPABASE_SECRET_KEY");
+  const headers = { apikey: key, "content-type": "application/json" };
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
+  const r = await fetch(`${env("SUPABASE_URL").replace(/\/$/, "")}/storage/v1/${path}`, { method, headers, body: JSON.stringify(body) });
+  if (r.status === 404) return null; // bucket or folder not there: nothing to delete
+  if (!r.ok) throw new Error(`Storage ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+export async function removeFolder(bucket, folder) {
+  if (!dbOn()) return 0;
+  const items = (await storage(`object/list/${bucket}`, { prefix: folder, limit: 1000, offset: 0 })) || [];
+  const paths = items.filter((o) => o && o.name && o.id !== null).map((o) => `${folder}/${o.name}`);
+  if (paths.length) await storage(`object/${bucket}`, { prefixes: paths }, "DELETE");
+  return paths.length;
+}

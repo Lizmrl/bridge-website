@@ -4,8 +4,6 @@ import { json, validCase } from "../lib/shared.mjs";
 import { dbOn, insert, upsert, mayUseCase } from "../lib/db.mjs";
 import { requireUser } from "../lib/auth.mjs";
 import { quote } from "../lib/pricing.mjs";
-import { mailOn, sendMail, layout, esc } from "../lib/mail.mjs";
-import { env } from "../lib/shared.mjs";
 
 const str = (n) => (v) => { const s = String(v ?? "").trim(); return s ? s.slice(0, n) : null; };
 const int = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; };
@@ -47,10 +45,9 @@ function pick(schema, data) {
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
+  if (!dbOn()) return json({ error: "Database not configured" }, 503);
   let b;
   try { b = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
-  const mailContact = b && b.type === "contact" && mailOn() && env("CONTACT_TO");
-  if (!dbOn() && !mailContact) return json({ error: "Database not configured" }, 503);
   const data = (b && typeof b.data === "object" && b.data) || {};
   try {
     if (b.type === "contact") {
@@ -58,22 +55,8 @@ export default async (req) => {
       if (!row.name || !row.message) return json({ error: "Name and message required" }, 400);
       if (!row.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return json({ error: "Valid email required" }, 400);
       if (!row.consent) return json({ error: "Consent required" }, 400);
-      // Email it to the team (reply goes straight to the sender) and keep a copy in the database
-      let mailed = false, stored = false;
-      if (mailContact) {
-        try {
-          await sendMail({
-            to: env("CONTACT_TO"), replyTo: row.email,
-            subject: `Bridge contact: ${row.topic || "message"} from ${row.name}`,
-            text: `${row.name} <${row.email}>\nTopic: ${row.topic || "-"}\n\n${row.message}`,
-            html: layout(`New message from ${row.name}`, `<p style="margin:0 0 6px"><b>From:</b> ${esc(row.name)} &lt;${esc(row.email)}&gt;</p><p style="margin:0 0 14px"><b>Topic:</b> ${esc(row.topic || "-")}</p><p style="white-space:pre-wrap;margin:0">${esc(row.message)}</p><p style="color:#5B6B80;font-size:13px;margin:16px 0 0">Reply to this email to answer ${esc(row.name)} directly.</p>`),
-          });
-          mailed = true;
-        } catch (e) { console.error(e); }
-      }
-      if (dbOn()) { try { await insert("contact_messages", row); stored = true; } catch (e) { console.error(e); } }
-      if (!mailed && !stored) return json({ error: "Could not send" }, 502);
-      return json({ saved: true, mailed });
+      await insert("contact_messages", row);
+      return json({ saved: true });
     }
     if (b.type === "application") {
       const { user, error } = await requireUser(req);

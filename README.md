@@ -41,11 +41,10 @@ Eight steps, then the case page. Anyone can start; the account is created in ste
 | Create account, log in, reset password | Real (Supabase Auth) |
 | Application, saved at every *Continue* and resumable via *My case* | Real (Supabase) |
 | Price for each case: flat fee, credit fee and interest by credit band | Real, calculated on the server |
-| Contact form | Real: emailed to your address (`CONTACT_TO`) when email is set up, and saved in Supabase |
+| Contact form | Real, saved in Supabase |
 | Document uploads | Real: stored privately in Supabase Storage (`documents` bucket, one folder per user) |
 | Bank connection | Test mode: bank picker, test login and demo transactions; no real bank is contacted |
-| Signing code | Real when email is set up: a 6-digit code is emailed to the applicant's account address and checked on the server (`/api/sign-code`). Without email, it is shown on screen |
-| Text-message code at sign-up, document checks, SCHUFA check, video identification, Swisscom e-signature, landlord agreements | Simulated. Codes are shown on screen. If Stripe test keys are ever added, the identification switches to Stripe Identity |
+| Text-message codes, document checks, SCHUFA check, video identification, Swisscom e-signature, landlord agreements | Simulated. Codes are shown on screen. If Stripe test keys are ever added, the identification switches to Stripe Identity |
 
 Everything runs on free plans: Netlify (300 credits a month, 15 per deploy) and Supabase (pauses after a week without activity, so open the dashboard before presenting).
 
@@ -59,17 +58,6 @@ Everything runs on free plans: Netlify (300 credits a month, 15 per deploy) and 
 | `SUPABASE_URL` | `https://<project-id>.supabase.co` |
 | `SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…` |
 | `SUPABASE_SECRET_KEY` | `sb_secret_…`, marked secret |
-
-3. **Email (optional, for real contact messages and signing codes):** create a free account at [resend.com](https://resend.com), make an API key, and add these keys in Netlify:
-
-| Key | Value |
-|---|---|
-| `RESEND_API_KEY` | `re_…`, marked secret |
-| `MAIL_FROM` | `Bridge <hello@your-domain.de>` once your domain is verified in Resend; until then `Bridge <onboarding@resend.dev>` |
-| `CONTACT_TO` | the professional address that should receive contact messages |
-| `CODE_SECRET` | optional: any long random text used to sign codes; defaults to the Supabase secret key |
-
-Without a verified domain, Resend only delivers to the email address you signed up to Resend with. That is enough for a demo if you apply with that address and send contact messages to it. To email any applicant, verify a domain in Resend (it gives you DNS records to add at your domain provider) and change `MAIL_FROM`.
 
 Optional, not needed: for a Stripe Identity check in test mode, add `STRIPE_PUBLISHABLE_KEY` (`pk_test_…`) and `STRIPE_SECRET_KEY` (`sk_test_…`) from the Stripe dashboard, with test mode switched on.
 

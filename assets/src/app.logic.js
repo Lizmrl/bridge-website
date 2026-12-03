@@ -388,49 +388,21 @@ window.BRIDGE_PRICING=PRICING;
     var box=$('qes'),need=[].filter.call($('c_qes').querySelectorAll('input[type=checkbox]'),function(x){return !x.checked;});
     if(!st.id)return err('Complete the video identification first. The signature is linked to your verified identity.');
     if(need.length){need[0].focus();return err('Confirm both statements before signing.');}
-    var who=esc(($('f_fn').value+' '+$('f_ln').value).trim());
-    var head='<p class="bf-h"><span class="swc" aria-hidden="true">S</span> Swisscom Sign <span class="bf-tag">Simulated</span></p>';
-    var form='<div class="otp"><div class="fld"><label for="f_qc">Code</label><input id="f_qc" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div><button type="button" class="bt2 pri" id="qesOk">Sign now</button></div>';
-    var finish=function(how){
+    var code=String(Math.floor(100000+Math.random()*900000));
+    box.innerHTML='<p class="bf-h"><span class="swc" aria-hidden="true">S</span> Swisscom Sign <span class="bf-tag">Simulated</span></p>'
+      +'<p class="bf-note" style="margin:0 0 10px">You are signing 3 documents as '+esc(($('f_fn').value+' '+$('f_ln').value).trim())+'. We sent a code to '+esc($('f_ph').value)+'. <span class="tm">Test mode, no text message is sent: your code is <b>'+code+'</b></span></p>'
+      +'<div class="otp"><div class="fld"><label for="f_qc">Code</label><input id="f_qc" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div><button type="button" class="bt2 pri" id="qesOk">Sign now</button></div>';
+    $('f_qc').focus();
+    var ok=function(){
+      if($('f_qc').value.trim()!==code){$('f_qc').classList.add('bad');return err('That code doesn\'t match.');}
       box.innerHTML='<p class="bf-h"><span class="spin"></span> Creating your qualified signature…</p>';
       setTimeout(function(){
-        var at=new Date();st.qes=true;$('h_qes').value='QES signed '+at.toISOString()+' (simulated Swisscom, '+how+')';$('h_sig').value=($('f_fn').value+' '+$('f_ln').value).trim();
+        var at=new Date();st.qes=true;$('h_qes').value='QES signed '+at.toISOString()+' (simulated Swisscom)';$('h_sig').value=($('f_fn').value+' '+$('f_ln').value).trim();
         box.innerHTML='<ul class="bf-tx"><li><span>Signed</span><span>'+esc($('h_sig').value)+'</span><b>'+at.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'</b></li><li><span>Signature</span><span>Qualified (eIDAS), Swisscom Trust Services</span><b>✓</b></li></ul>';
         card('c_qes','ok','Signed',false);$('apErr').textContent='';
       },1300);
     };
-    // check(code) resolves to an error message, or null when the code is right
-    var wire=function(check,how){
-      $('f_qc').focus();
-      var ok=function(){var v=$('f_qc').value.trim(),btn=$('qesOk');
-        if(!/^\d{6}$/.test(v)){$('f_qc').classList.add('bad');return err('Enter the 6-digit code.');}
-        btn.disabled=true;check(v).then(function(e){
-          if(e){btn.disabled=false;$('f_qc').classList.add('bad');return err(e);}
-          finish(how);});};
-      $('qesOk').addEventListener('click',ok);$('f_qc').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ok();}});
-      $('f_qc').addEventListener('input',function(){this.classList.remove('bad');$('apErr').textContent='';});
-    };
-    // Without email (demo mode or no mail service set up), the code is shown on screen as before
-    var simulated=function(){
-      var code=String(Math.floor(100000+Math.random()*900000));
-      box.innerHTML=head+'<p class="bf-note" style="margin:0 0 10px">You are signing 3 documents as '+who+'. We sent a code to '+esc($('f_ph').value)+'. <span class="tm">Test mode, no text message is sent: your code is <b>'+code+'</b></span></p>'+form;
-      wire(function(v){return Promise.resolve(v===code?null:'That code doesn\'t match.');},'on-screen code');
-    };
-    // Signed-in users get a real code by email; the server creates and checks it
-    var post=function(body){return authFetch('/api/sign-code',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});});};
-    var byEmail=function(){
-      box.innerHTML=head+'<p class="bf-note"><span class="spin"></span> Sending your code by email…</p>';
-      post({action:'send',case_id:CASE}).then(function(x){
-        if(!x.ok)return simulated();
-        var token=x.j.token;
-        box.innerHTML=head+'<p class="bf-note" style="margin:0 0 10px">You are signing 3 documents as '+who+'. We emailed a 6-digit code to <b>'+esc(x.j.to)+'</b>. It is valid for 10 minutes. <button type="button" class="ghost" id="qesRe">Send a new code</button></p>'+form;
-        $('qesRe').addEventListener('click',byEmail);
-        wire(function(v){return post({action:'verify',case_id:CASE,token:token,code:v}).then(function(y){
-          if(y.ok&&y.j.ok)return null;
-          return y.j.error==='expired'?'This code has expired. Send a new code.':'That code doesn\'t match.';});},'code by email');
-      }).catch(simulated);
-    };
-    if(AUTH.on&&AUTH.user)byEmail();else simulated();
+    $('qesOk').addEventListener('click',ok);$('f_qc').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ok();}});
   });
   /* optional: Stripe Identity when Stripe test keys are set (not used in the presentation) */
   function loadStripe(){return window.Stripe?Promise.resolve(window.Stripe):new Promise(function(res,rej){var t=document.createElement('script');t.src='https://js.stripe.com/v3/';t.onload=function(){res(window.Stripe);};t.onerror=rej;document.head.appendChild(t);});}

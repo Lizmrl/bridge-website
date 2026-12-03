@@ -2,9 +2,9 @@
    rate    standard consumer rate (Bundesbank, new consumer loans, Sept 2026); the server adjusts it by credit band
    flat    flat fee to Bridge for every case
    months  fallback wait for the old refund when the server can't be reached
-   buffer  share of the old deposit Bridge guarantees, the rest covers deductions
+   buffer  share of the old deposit Bridge guarantees (1 = all of it, up to the new deposit)
    The fee itself is calculated on the server (/api/quote); the model is never sent to the browser. */
-var PRICING={rate:0.0891,flat:25,months:4,buffer:0.93};
+var PRICING={rate:0.0891,flat:25,months:4,buffer:1};
 window.BRIDGE_PRICING=PRICING;
 (function(){
   var $=function(id){return document.getElementById(id);};
@@ -18,7 +18,7 @@ window.BRIDGE_PRICING=PRICING;
   var forms=document.forms;
 
   /* ---------- prices from the server ---------- */
-  function base(ov,nv){var g=Math.min(Math.round(ov*PRICING.buffer/50)*50,nv);return {g:g,t:Math.max(nv-g,0),i:null,f:null,c:null,months:null,range:null,rate:null,band:null,flat:null,cf:null,aprc:null};}
+  function base(ov,nv){var g=Math.min(Math.floor(ov*PRICING.buffer),nv);return {g:g,t:Math.max(nv-g,0),i:null,f:null,c:null,months:null,range:null,rate:null,band:null,flat:null,cf:null,aprc:null};}
   function price(ov,nv,o){
     var q=base(ov,nv);o=o||{};
     return fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({oldDeposit:ov,newDeposit:nv,city:o.city,years:o.years,profile:o.profile||null})})
@@ -308,7 +308,7 @@ window.BRIDGE_PRICING=PRICING;
       ['2. Type of credit','Bridge loan for a rental deposit, secured by assigning your claim to the refund of your old deposit.'],
       ['Total amount of credit',eur(Q.g)+(Q.cash?', paid to your new landlord\'s deposit account':', provided as a guarantee to your new landlord')],
       ['Duration','Until your old landlord refunds your deposit, expected after '+Q.months.toFixed(1)+' months, at the latest 12 months.'],
-      ['Repayment','One payment: your old landlord pays your deposit refund to the creditor. If deductions exceed the 7% buffer, you pay the difference within 30 days, interest-free.'],
+      ['Repayment','One payment: your old landlord pays your deposit refund to the creditor. If your old landlord keeps part of it, for example for damage, you pay that part within 30 days, interest-free.'],
       ['Total amount you will have to pay',eur(Q.g+Q.c)+' (credit '+eur(Q.g)+', interest '+eur(Q.i)+', fees '+eur(Q.f)+')'],
       ['3. Borrowing rate',pct(Q.rate)+' a year, fixed: the standard consumer rate of '+pct(PRICING.rate)+' adjusted for your credit band '+Q.band+'.'],
       ['Annual percentage rate of charge (APR)',pct(Q.aprc)+'. Includes interest and both Bridge fees, for '+eur(Q.g)+' over '+Q.months.toFixed(1)+' months. The APR is high because the fees are fixed and the loan is short.'],

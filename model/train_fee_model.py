@@ -14,7 +14,7 @@ Approach (standard credit-risk practice)
 2. Deductions     hurdle model                   P(any deduction) ~ logistic regression
                                                  log(share | deduction) ~ OLS  (log-normal severity)
 3. Expected loss  EL = PD x LGD x EAD            (Basel framework)
-     - tenant shortfall: EAD = expected deduction above Bridge's buffer (closed form, log-normal)
+     - tenant shortfall: EAD = expected deduction the tenant must repay (closed form, log-normal)
                          PD  = tenant fails to repay it, rises with late rent payments
      - landlord never refunds: small PD x LGD x guarantee
 4. Price          set in netlify/lib/pricing.mjs (TERMS): flat fee + credit fee by band + interest by band; see MODEL_REPORT.md
@@ -63,7 +63,7 @@ ASSUMPTIONS = {   # used only to simulate the data; the regressions estimate the
 }
 # Risk inputs for pricing. Fees and interest are set in TERMS in netlify/lib/pricing.mjs.
 PRICING = {
-    "buffer": 0.93,               # Bridge guarantees 93% of the old deposit
+    "buffer": 1.0,                # Bridge guarantees the whole old deposit (up to the new deposit)
     "tenant_pd_intercept": -3.4,  # logistic: base ~3% of tenants don't repay a shortfall (assumption)
     "tenant_pd_late": 0.55,       # each late rent payment raises that probability
     "tenant_lgd": 0.6,            # 40% recovered through collection (assumption)
@@ -87,7 +87,7 @@ def generate(rng):
         m2 = A["flat_m2_median"] * math.exp(rng.normal(0, A["flat_m2_logsd"]))
         rent_then = SOURCES["rent_eur_m2"][city] * m2 / (1 + A["rent_growth_per_year"]) ** tenancy
         deposit = max(300, round(3 * rent_then / 50) * 50)
-        guarantee = round(deposit * PRICING["buffer"] / 50) * 50
+        guarantee = math.floor(deposit * PRICING["buffer"])
         late = int(min(rng.poisson(A["late_payments_mean"]), 6))
         k = guarantee / 1000
         r = A["refund_log"]
@@ -211,7 +211,7 @@ def report(here, m, rows):
         "- **Credit band** A–E from the tenant's default probability (scorecard in `netlify/lib/credit.mjs`): A up to 2%, B 4%, C 8%, D 15%, E above.",
         '- **Interest** (partner bank) = guarantee × rate × predicted months ÷ 12',
         '  - Rate = standard consumer rate 8.91% (Bundesbank, new consumer loans to households, effective rate, September 2026) adjusted by band: A −2.0, B −1.0, C 0, D +1.5, E +3.0 percentage points.',
-        '- **Expected loss, tenant** = P(deduction) × E[deduction above the 7% buffer] × PD × LGD 60%',
+        '- **Expected loss, tenant** = P(deduction) × E[deduction from the refund] × PD × LGD 60%',
         '  - E[excess] uses the log-normal closed form (the same maths as a call option)',
         '- **Expected loss, landlord** = 0.4% × 50% × guarantee',
         '- **Flat fee** to Bridge = €25 for every case (checks, contract, servicing).',

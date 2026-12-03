@@ -18,7 +18,7 @@
     var set=function(c,v){document.querySelectorAll('.'+c).forEach(function(e){e.textContent=v;});};
     var update=function(){
       var ov=Math.max(+o.value||0,0),nv=Math.max(+n.value||0,0);
-      var g=Math.min(Math.round(ov*0.93/50)*50,nv),t=Math.max(nv-g,0);
+      var g=Math.min(ov,nv),t=Math.max(nv-g,0);
       set('guar',eur(g));set('topup',eur(t));set('newEur',eur(nv));
       var p=nv?g/nv*100:0;$('barG').style.width=p+'%';$('barT').style.width=(100-p)+'%';
     };

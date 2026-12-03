@@ -50,7 +50,7 @@ R² is modest by design: the simulated outcomes contain realistic case-to-case n
 - **Credit band** A–E from the tenant's default probability (scorecard in `netlify/lib/credit.mjs`): A up to 2%, B 4%, C 8%, D 15%, E above.
 - **Interest** (partner bank) = guarantee × rate × predicted months ÷ 12
   - Rate = standard consumer rate 8.91% (Bundesbank, new consumer loans to households, effective rate, September 2026) adjusted by band: A −2.0, B −1.0, C 0, D +1.5, E +3.0 percentage points.
-- **Expected loss, tenant** = P(deduction) × E[deduction above the 7% buffer] × PD × LGD 60%
+- **Expected loss, tenant** = P(deduction) × E[deduction from the refund] × PD × LGD 60%
   - E[excess] uses the log-normal closed form (the same maths as a call option)
 - **Expected loss, landlord** = 0.4% × 50% × guarantee
 - **Flat fee** to Bridge = €25 for every case (checks, contract, servicing).

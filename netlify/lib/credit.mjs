@@ -1,5 +1,5 @@
 // Credit scorecard: probability that the tenant does not repay what they owe Bridge
-// (a deduction above the buffer, or the full loan if the old landlord pays the refund to the tenant by mistake).
+// (a deduction from the old deposit refund, or the full loan if the old landlord pays the refund to the tenant by mistake).
 // Server-side only. Expert-set logistic scorecard in the style of German consumer-credit scoring:
 // SCHUFA score bands, rent burden, existing debt, employment and tenure.
 // Nationality, marital status and place of birth are collected for identification (KYC) only and never scored.

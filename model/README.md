@@ -14,7 +14,7 @@ This folder is not served on the website; `netlify.toml` blocks it. Customers on
 **Method**
 1. **Refund time:** log-normal regression.
 2. **Deductions:** a hurdle model. A logistic regression gives the chance of any deduction, and a log-normal regression gives its size.
-3. **Expected loss:** PD × LGD × EAD, with the shortfall above Bridge's buffer computed in closed form.
+3. **Expected loss:** PD × LGD × EAD, with the expected deduction from the refund computed in closed form.
 4. **Price:** the credit scorecard (`netlify/lib/credit.mjs`) puts the tenant in a credit band A–E. The tenant pays a €25 flat fee, a credit fee by band (never below the expected loss plus a margin) and interest at the standard consumer rate adjusted by band. All Bridge fees stay below one year of a deposit-guarantee insurance premium. The partner bank passes 20% of the interest to Bridge as broker commission. Fees, rates and the commission are in `TERMS` in `netlify/lib/pricing.mjs`.
 
 **Retrain after changing assumptions or adding real data**

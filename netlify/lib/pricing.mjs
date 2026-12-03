@@ -38,7 +38,7 @@ const P_REDIRECT = 0.02;
 // profile: credit answers (see credit.mjs). pd: fixed default probability (used for the price range).
 export function quote({ oldDeposit, newDeposit, city, years, late, profile, pd, damageEur }) {
   const ov = Math.max(0, Number(oldDeposit) || 0), nv = Math.max(0, Number(newDeposit) || 0);
-  const g = Math.min(Math.round((ov * P.buffer) / 50) * 50, nv);
+  const g = Math.min(Math.floor(ov * P.buffer), nv);          // the whole old deposit, never more than the new one
   const yrs = Math.min(Math.max(Number(years), 0), 40);
   const x = [1, g / 1000, Number.isFinite(yrs) ? yrs : 3, Math.min(Math.max(Number(late) || 0, 0), 12), city === "Munich" ? 1 : 0];
 
@@ -48,9 +48,9 @@ export function quote({ oldDeposit, newDeposit, city, years, late, profile, pd, 
   // 2) deductions: hurdle model
   const pAny = sig(lin(M.deduction_any.coef, x));
   const mu = lin(M.deduction_size.coef, x), sd = M.deduction_size.resid_sd_log;
-  const b = ov > 0 ? Math.max(1 - g / ov, 1e-6) : 1;                // buffer as a share of the old deposit
+  const b = ov > 0 ? Math.max(1 - g / ov, 1e-6) : 1;                // uncovered share of the old deposit (0 when Bridge covers all of it)
   const d2 = (mu - Math.log(b)) / sd, d1 = d2 + sd;
-  const excessShare = Math.exp(mu + sd * sd / 2) * ncdf(d1) - b * ncdf(d2); // E[max(0, share - buffer) | deduction]
+  const excessShare = Math.exp(mu + sd * sd / 2) * ncdf(d1) - b * ncdf(d2); // E[max(0, share - uncovered share) | deduction]: any deduction the tenant must repay
   const known = Math.max(Number(damageEur) || 0, 0);                  // damage the tenant already knows about
   const ead = pAny * Math.max(excessShare, 0) * ov                    // expected shortfall the tenant owes
             + Math.max(known - (ov - g), 0) + P_REDIRECT * g;

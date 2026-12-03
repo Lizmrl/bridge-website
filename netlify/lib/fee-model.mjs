@@ -76,7 +76,7 @@ export default {
   "test_mean_share_pred": 0.0979
  },
  "pricing": {
-  "buffer": 0.93,
+  "buffer": 1.0,
   "tenant_pd_intercept": -3.4,
   "tenant_pd_late": 0.55,
   "tenant_lgd": 0.6,

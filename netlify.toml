@@ -32,3 +32,8 @@
   to = "/index.html"
   status = 404
   force = true
+
+[[redirects]]
+  from = "/contact"
+  to = "/questions.html#contact"
+  status = 301

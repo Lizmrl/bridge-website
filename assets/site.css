@@ -572,3 +572,4 @@ select.sel:focus{outline:0;border-color:#3D8BFF;box-shadow:0 1px 0 #3D8BFF}
 .secci td{padding:8px 0;color:var(--ink)}.secci tr+tr{border-top:1px solid var(--rule)}
 @media(max-width:760px){.secci th{width:42%}.otp .fld{max-width:none}}
 .logo img{display:block;height:34px;width:auto}
+.legal h3{font-size:17px;font-weight:600;margin:22px 0 6px;color:var(--ink)}

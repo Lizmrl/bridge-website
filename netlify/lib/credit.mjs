@@ -17,7 +17,11 @@ export const SCORECARD = {
   known_damage: 1,   // damage in the old flat the tenant already knows about
   // total points -> band
   bands: [[1, "A"], [3, "B"], [5, "C"], [7, "D"], [Infinity, "E"]],
+  // points -> probability of default, logistic curve: PD = 1 / (1 + e^-(a + b * points))
+  // a and b are set so that 0 points ~ 1% and 9 points ~ 27%; to be fitted by logistic regression on pilot repayments
+  pd_a: -4.6, pd_b: 0.4,
 };
+export const pdFromPoints = (pts) => 1 / (1 + Math.exp(-(SCORECARD.pd_a + SCORECARD.pd_b * pts)));
 
 // profile: { schufa_score, net_income, new_rent, has_loans, loans_outstanding, employment, known_damage }
 export function creditScore(p = {}) {
@@ -32,5 +36,5 @@ export function creditScore(p = {}) {
   parts.damage = p.known_damage === "yes" ? S.known_damage : 0;
   const points = Object.values(parts).reduce((a, b) => a + b, 0);
   const band = S.bands.find(([max]) => points <= max)[1];
-  return { points, band, parts, version: S.version };
+  return { points, band, pd: pdFromPoints(points), parts, version: S.version };
 }

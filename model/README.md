@@ -12,24 +12,27 @@ The pricing is a simple, rule-based model in two files:
 ## The price
 
 - **Guarantee G** = the old deposit, at most the new deposit. Any difference is a cash top-up.
-- **Interest** = G × (8.91% + band adjustment) × 4 / 12. 8.91% is the Bundesbank rate for new consumer loans (Sep 2026); 4 months is the usual refund time (3–6 months in practice).
-- **Credit fee** = band share × G.
+- **Refund time** = 3.4 + 0.2 × years in the old flat (months, between 1 and 12): a simple linear regression, 4 months for a typical 3-year tenancy.
+- **Interest** = G × (8.91% + band adjustment) × months / 12. 8.91% is the Bundesbank rate for new consumer loans (Sep 2026).
+- **Credit fee** = the larger of band share × G and expected loss × 1.25.
 - **Flat fee** = €25. Flat fee + credit fee never exceed 4.5% of G, one year of a deposit-guarantee premium.
 
-| Band | Points | Interest | Credit fee | Assumed default rate |
+## The statistics
+
+- **Default probability:** PD = 1 / (1 + e^−(−4.6 + 0.4 × points)), a logistic curve: 0 points ≈ 1%, 5 points ≈ 7%, 9 points ≈ 27%.
+- **Expected shortfall** = P(deduction) × average deduction × old deposit + known damage not covered = 27% × 10% × D + damage.
+- **Expected loss** = PD × 60% (loss given default) × expected shortfall.
+
+| Band | Points | Interest | Credit fee | PD at typical points |
 |---|---|---|---|---|
-| A | 0–1 | 6.91% | 0.25% | 1% |
-| B | 2–3 | 7.91% | 0.35% | 3% |
-| C | 4–5 | 8.91% | 0.60% | 6% |
-| D | 6–7 | 10.41% | 0.85% | 10% |
-| E | 8+ | 11.91% | 1.50% | 20% |
+| A | 0–1 | 6.91% | 0.25% | 1.5% |
+| B | 2–3 | 7.91% | 0.35% | 3.2% |
+| C | 4–5 | 8.91% | 0.60% | 6.9% |
+| D | 6–7 | 10.41% | 0.85% | 14.2% |
+| E | 8+ | 11.91% | 1.50% | 26.9% |
 
-Example, €1,500: band A €63.55, C €78.55, E €107.55 in total. Bridge earns the two fees (€34 in band C); the interest goes to the partner bank.
-
-## Internal risk check
-
-For each case we also store an expected loss = assumed default rate × expected shortfall, where the shortfall is 3% of the old deposit (average deduction, assumption) plus any known damage not covered. It is not used in the price.
+Example, €1,500 after 3 years: band A €63.55, C €78.55, E €107.55 in total. Bridge earns the two fees (€34 in band C); the interest goes to the partner bank. With €250 of known damage the expected loss rises and sets the credit fee instead.
 
 ## Next step
 
-All points, rates and default rates are assumptions. Once the pilot has real refunds and repayments, we will check them against what actually happened and adjust.
+The coefficients (3.4 and 0.2 for refund time, −4.6 and 0.4 for PD, 27% and 10% for deductions) are set from public figures and judgement. With the pilot's real cases, refund time will be re-estimated by linear regression (OLS) and the PD curve by logistic regression on actual repayments.

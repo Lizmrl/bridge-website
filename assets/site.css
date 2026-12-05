@@ -652,3 +652,28 @@ select.sel:focus{outline:0;border-color:#3D8BFF;box-shadow:0 1px 0 #3D8BFF}
 .tlstrip svg{display:block;width:100%;height:auto}
 .tlstrip text{font-family:"Geist",Arial,sans-serif}
 @media(max-width:640px){.tlstrip .tlscroll svg{width:760px}}
+/* problem section: tech band, a live line runs through the headline */
+.techsec{position:relative;background:#0B2545 radial-gradient(rgba(140,196,255,.22) 1px,transparent 1.4px) 0 0/22px 22px;padding-top:var(--sec);overflow:hidden;isolation:isolate}
+.techsec:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(11,37,69,.2),rgba(36,80,127,.55))}
+.techsec .gaptext{position:relative;z-index:2}
+.techsec h2{color:#fff;max-width:13em}
+.techsec .gaptext p{color:#A9C1DE}
+.beam{position:absolute;left:0;right:0;top:calc(var(--sec) + 56px);height:0;z-index:1;pointer-events:none}
+.beam-line{position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(140,196,255,.55) 15%,rgba(140,196,255,.55) 85%,transparent)}
+.beam-pulse{position:absolute;top:-1px;left:-20%;width:18%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#8CC4FF 70%,#fff);box-shadow:0 0 14px 2px rgba(140,196,255,.7);animation:beam 4.5s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes beam{from{left:-20%}to{left:105%}}
+.beam-arc{position:absolute;left:0;top:-110px;width:100%;height:110px;overflow:visible}
+.beam-dot{position:absolute;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#0B2545;border:2px solid #8CC4FF;box-shadow:0 0 0 5px rgba(140,196,255,.15)}
+.beam-lab{position:absolute;top:14px;transform:translateX(-50%);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8CC4FF;font-weight:600}
+.beam-lab.top{top:-128px;background:#8CC4FF;color:#0B2545;border-radius:999px;padding:2px 10px;letter-spacing:.04em}
+.techsec .tlstrip{background:transparent;margin-top:40px}
+@media (prefers-reduced-motion:reduce){.beam-pulse{display:none}}
+@media(max-width:860px){.beam{top:calc(var(--sec) + 40px)}.beam-arc,.beam-lab.top{display:none}}
+/* beam v2: one live line straight through the headline */
+.beamh{position:relative}
+.beamh h2{position:relative;z-index:2}
+.techsec .beam{position:absolute;top:50%;left:calc(50% - 50vw);width:100vw;right:auto;height:0;z-index:1}
+.techsec .beam-pulse{width:22%;animation-duration:3.8s}
+.techsec h2{text-shadow:0 0 0 #0B2545}
+.techsec h2{max-width:none;line-height:1.12}
+.beamh{font-size:clamp(30px,3.6vw,44px)}.techsec .beam{top:1.12em}

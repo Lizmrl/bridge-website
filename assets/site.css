@@ -622,9 +622,22 @@ select.sel:focus{outline:0;border-color:#3D8BFF;box-shadow:0 1px 0 #3D8BFF}
  .scene-ll .bw{margin:0 12px}.tr{grid-template-columns:1.2fr .8fr 1.2fr}.tr span:nth-child(2){display:none}
  .bw-body{padding:16px}
 }
-/* keep callouts in the margins so they never hide the numbers */
-#sceneCase .bw{max-width:600px}
-#sceneCase .callout{width:212px}
-#sceneCase .c1{left:0;top:96px}#sceneCase .c2{left:0;top:auto;bottom:48px}#sceneCase .c3{right:0;top:200px}
-.scene-ll{padding-bottom:150px}.scene-ll .cert{right:28px;bottom:22px;width:300px}
-@media(max-width:860px){.scene-ll{padding-bottom:28px}}
+/* landlord scene: compact */
+.scene-ll{padding:32px 0 72px}.scene-ll .bw{margin:0 24px}
+.scene-ll .cert{right:24px;bottom:18px;width:auto;display:flex;align-items:center;gap:16px;padding:12px 16px}
+.scene-ll .cert b{margin:0}.scene-ll .cert .sm{display:none}
+/* movers scene */
+.scene-mv{margin:0;padding:40px 28px 56px}.scene-mv:before{inset:0}
+.mv-card{position:relative;max-width:380px;margin:0 auto;background:#fff;border-radius:18px;padding:22px 24px;box-shadow:0 30px 80px -30px rgba(4,14,30,.7);font-size:14px}
+.mv-head{display:flex;gap:14px;align-items:center;margin-bottom:10px}.mv-head .sm{display:block;font-size:12.5px;color:var(--muted)}.mv-head b{color:var(--ink);font-size:17px}
+.mv-ic{width:44px;height:44px;border-radius:12px;background:var(--mist);color:var(--navy);display:grid;place-items:center}
+.mv-list{list-style:none;margin:0;padding:0}.mv-list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #EEF2F6;color:var(--muted)}
+.mv-list li.done{color:var(--ink)}.mv-list li.done .cdot{background:var(--navy);border-color:var(--navy);color:#fff;transition:background .35s,border-color .35s}
+.mv-save{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:12px;border-top:1px solid #EEF2F6}
+.mv-save .sm{font-size:13px;color:var(--muted)}.mv-save b{font-size:26px;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.scene-mv .mv-tag{right:4px;bottom:20px;width:auto}
+.scene-mv .mv-tag b{margin-bottom:6px}
+@media(max-width:860px){.scene-ll{padding-bottom:28px}.scene-mv{padding:28px 12px}.scene-mv .mv-tag{margin:12px 0 0}}
+.panel .mv-list li{margin:0;padding:10px 0;border-top:1px solid #EEF2F6;gap:12px}
+.panel .mv-list li:before{display:none}
+.scene-mv .mv-tag{right:4px;top:22px;bottom:auto}

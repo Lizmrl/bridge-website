@@ -49,6 +49,23 @@
   }
   if(red){document.querySelectorAll('animateMotion').forEach(function(x){x.remove();});document.querySelectorAll('.flow').forEach(function(c){c.remove();});}
 
+
+  /* animated product scenes: play once when visible */
+  var scenes=[].slice.call(document.querySelectorAll('.scene'));
+  var countUp=function(el){var to=+el.dataset.count,t0=null,d=to>20?3600:1600;var f=function(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/d);el.textContent=Math.round(to*k);if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);};
+  var finish=function(sc){sc.querySelectorAll('.callout').forEach(function(c){c.classList.add('in');});sc.querySelectorAll('.case-steps li').forEach(function(l){l.classList.add('done');});
+    var bar=sc.querySelector('.case-bar i');if(bar)bar.style.width='100%';sc.querySelectorAll('[data-count]').forEach(function(e){e.textContent=e.dataset.count;});
+    sc.querySelectorAll('.tr').forEach(function(r,i){if(i===3)r.classList.add('flip');});};
+  var play=function(sc){sc.classList.add('play');var T=function(ms,fn){setTimeout(fn,ms);};
+    sc.querySelectorAll('[data-count]').forEach(countUp);
+    if(sc.id==='sceneCase'){var ls=sc.querySelectorAll('.case-steps li'),bar=sc.querySelector('.case-bar i'),cs=sc.querySelectorAll('.callout');
+      var at=[200,900,1700,2900,3500];ls.forEach(function(l,i){T(at[i],function(){l.classList.add('done');bar.style.width=((i+1)/ls.length*100)+'%';});});
+      T(1100,function(){cs[0].classList.add('in');});T(1500,function(){cs[1].classList.add('in');});T(3700,function(){cs[2].classList.add('in');});}
+    else{var rs=sc.querySelectorAll('.tr:not(.th)');rs.forEach(function(r,i){T(300+i*450,function(){r.classList.add('hl');T(500,function(){r.classList.remove('hl');});});});
+      T(2400,function(){rs[2].classList.add('hl','flip');});T(2900,function(){sc.querySelector('.cert').classList.add('in');});T(3600,function(){rs[2].classList.remove('hl');});}};
+  if(scenes.length){if(red||!('IntersectionObserver' in window)){scenes.forEach(finish);}
+    else{var vo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){vo.unobserve(e.target);play(e.target);}});},{threshold:.35});scenes.forEach(function(s){vo.observe(s);});}}
+
   /* tenant / landlord tabs (also follows #tenants or #landlords in the address) */
   var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
   var pick=function(t){tabs.forEach(function(x){x.setAttribute('aria-selected',x.dataset.t===t);});

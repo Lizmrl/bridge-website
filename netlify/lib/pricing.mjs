@@ -1,9 +1,11 @@
 // Pricing for one case. Server-side only; the browser only shows the result.
 // Price = flat fee + credit fee by band + interest by band for the months until the old deposit is back.
+// The partner bank holds the loan and prices the credit risk through its interest rate.
+// Bridge is the broker: its two fees pay for the work on each file and are due with the repayment, after payout (§ 655c BGB).
 import { creditScore, pdFromPoints } from "./credit.mjs";
 
 export const TERMS = {
-  version: "terms-2026-12-05b",
+  version: "terms-2026-12-05c",
   // Deutsche Bundesbank, effective rate on new consumer loans to households in Germany, September 2026 (8.91%).
   // Placeholder until the partner bank sets its own rate.
   base_rate: 0.0891,
@@ -13,10 +15,9 @@ export const TERMS = {
   refund_a: 3.4, refund_b: 0.2, default_years: 3,
   max_months: 12,                // part can be held back until the utility bill (§ 556(3) BGB)
   fee_cap_share: 0.045,          // Bridge's fees stay below one year of a deposit-guarantee premium (~4.5%)
-  // expected deduction = P(any deduction) x average size: 27% x 10% of the deposit = 2.7% (assumptions from deposit-dispute data)
-  p_deduction: 0.27, deduction_size: 0.10,
-  loss_given_default: 0.6,       // share of the shortfall we lose if the tenant does not repay
-  margin: 0.25,                  // the credit fee covers at least the expected loss + 25%
+  // credit fee by band: more manual work per file in the riskier bands (income checks, damage records, documents)
+  // for the bank's view only: expected deduction = 27% chance x 10% of the deposit; loss given default 60%
+  p_deduction: 0.27, deduction_size: 0.10, loss_given_default: 0.6,
   bands: {                       // interest adjustment, credit fee (share of the guarantee), typical points
     A: { label: "very good", rate_adj: -0.020, fee_share: 0.0025, points: 1 },
     B: { label: "good",      rate_adj: -0.010, fee_share: 0.0035, points: 3 },
@@ -38,14 +39,14 @@ export function quote({ oldDeposit, newDeposit, years, profile, band, damageEur 
   const t = TERMS.bands[b];
   const pd = credit ? credit.pd : pdFromPoints(t.points);
 
-  // expected loss = PD x LGD x expected shortfall (what the tenant may owe after the refund)
+  // bank's expected loss = PD x LGD x expected shortfall (what the tenant may owe after the refund); not part of Bridge's fee
   const shortfall = TERMS.p_deduction * TERMS.deduction_size * ov + Math.max((Number(damageEur) || 0) - (ov - g), 0);
   const el = pd * TERMS.loss_given_default * shortfall;
 
   const rate = +(TERMS.base_rate + t.rate_adj).toFixed(4);
   const interest = (g * rate * months) / 12;
   const flat = g > 0 ? TERMS.flat_fee : 0;
-  let creditFee = g > 0 ? Math.round(Math.max(t.fee_share * g, el * (1 + TERMS.margin))) : 0;
+  let creditFee = g > 0 ? Math.round(t.fee_share * g) : 0;
   creditFee = Math.max(Math.min(creditFee, Math.round(TERMS.fee_cap_share * g) - flat), 0);
   const fee = flat + creditFee;
   const aprc = g > 0 ? Math.pow(1 + (interest + fee) / g, 12 / months) - 1 : 0;

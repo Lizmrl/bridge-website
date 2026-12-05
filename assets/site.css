@@ -697,7 +697,7 @@ select.sel:focus{outline:0;border-color:#3D8BFF;box-shadow:0 1px 0 #3D8BFF}
 .gapsec2 h2{font-size:clamp(28px,2.6vw,34px)}
 
 /* problem visual: live timeline panel */
-.gapcard{background:#fff;border:1px solid #E1E8F0;border-radius:16px;box-shadow:0 1px 2px rgba(11,37,69,.04),0 18px 40px -18px rgba(11,37,69,.18);overflow:hidden}
+.gapcard{background:#FFFFFF;border:1px solid rgba(142,194,247,.55);border-radius:16px;box-shadow:0 1px 2px rgba(23,63,128,.05),0 18px 40px -18px rgba(23,63,128,.22);overflow:hidden}
 .gapviz .gpulse{animation:gpulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes gpulse{50%{opacity:.35;transform:scale(1.5)}}
 .gapviz .gscanner{animation:gscan 6s linear infinite}

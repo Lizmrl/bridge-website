@@ -703,3 +703,13 @@ select.sel:focus{outline:0;border-color:#3D8BFF;box-shadow:0 1px 0 #3D8BFF}
 .gapviz .gscanner{animation:gscan 6s linear infinite}
 @keyframes gscan{from{transform:translateX(40px)}to{transform:translateX(520px)}}
 @media(max-width:860px){.gapscroll .gapcard{width:560px}}
+
+/* spacing pass: one rhythm for every section */
+.intro p{margin-top:16px}
+.statement{padding:var(--sec) 0}
+.statement p{margin-top:24px}
+.gapsec2{padding:72px 0}
+#how{padding-bottom:calc(var(--sec)*.75)}
+#landlords{padding-top:0}
+#landlords .wrap::before{content:"";display:block;height:1px;background:rgba(23,63,128,.08);margin-bottom:calc(var(--sec)*.75);grid-column:1/-1}
+@media(max-width:860px){.gapsec2{padding:56px 0}.statement{padding:var(--sec) 0}}

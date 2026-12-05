@@ -38,7 +38,7 @@
       <label><input type="radio" name="de_resident" value="yes" required><span>Yes</span></label>
       <label><input type="radio" name="de_resident" value="no"><span>No</span></label></div></fieldset>
      <div class="files" id="resRow" hidden>
-      <div class="file" data-f="registration"><div><b>Registration certificate (Anmeldebestätigung)</b><small>From your Bürgeramt, PDF or photo</small></div><label class="bt2">Choose file<input type="file" accept=".pdf,image/*" data-req="1"></label></div>
+      <div class="file" data-f="registration"><div><b>Proof of address</b><small>Your official residence registration certificate, or your landlord’s move-in confirmation (§ 19 Federal Registration Act). PDF or photo</small></div><label class="bt2">Choose file<input type="file" accept=".pdf,image/*" data-req="1"></label></div>
      </div>
      <fieldset class="q"><legend>How is your old deposit held?</legend><div class="choice">
       <label><input type="radio" name="old_deposit_form" value="cash" required><span>Paid in cash to my landlord</span></label>
@@ -76,7 +76,7 @@
       <li>Bridge arranges consumer loans from one partner bank. It doesn't give advice across the market.</li>
       <li>Bridge is paid by the partner bank and charges you a flat fee and a credit fee, both shown in your offer before you sign.</li>
       <li>Registration number, supervisory authority and complaints office: listed in the legal notice.</li>
-      <li>You can withdraw from the loan within 14 days after signing.</li></ul></details>
+      <li>You can withdraw from the loan within 14 days after signing. See our <a href="terms.html" target="_blank" rel="noopener">terms of use</a> and <a href="legal.html" target="_blank" rel="noopener">legal notice</a>.</li></ul></details>
     </section>
 
     <section class="ap-s" data-s="3">
@@ -88,7 +88,7 @@
       <div class="fld"><label for="f_bco">Country of birth</label><input id="f_bco" name="birth_country" required list="countries"></div>
       <div class="fld"><label for="f_nat">Nationality</label><input id="f_nat" name="nationality" required list="countries"></div>
       <div class="fld"><label for="f_ms">Marital status</label><select id="f_ms" name="marital_status" required><option value="">Choose</option><option value="single">Single</option><option value="married">Married</option><option value="partnership">Registered partnership</option><option value="divorced">Divorced</option><option value="widowed">Widowed</option></select></div>
-      <div class="fld full"><label for="f_ad">Current address (your old flat)</label><input id="f_ad" name="current_address" required autocomplete="street-address" placeholder="Street and number, postcode, city"></div>
+      <div class="fld full"><span class="lbl">Current address (your old flat)</span><div class="addr"><div class="fld"><label for="f_cur_st">Street</label><input id="f_cur_st" name="cur_street" required autocomplete="address-line1"></div><div class="fld"><label for="f_cur_no">Number</label><input id="f_cur_no" name="cur_house_no" required maxlength="10"></div><div class="fld"><label for="f_cur_zip">Postcode</label><input id="f_cur_zip" name="cur_postcode" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="Five-digit German postcode" autocomplete="postal-code"></div><div class="fld"><label for="f_cur_city">City</label><input id="f_cur_city" name="cur_city" required autocomplete="address-level2"></div></div></div>
      </div>
      <datalist id="countries"><option>Germany</option><option>Austria</option><option>Switzerland</option><option>France</option><option>Italy</option><option>Spain</option><option>Netherlands</option><option>Poland</option><option>Turkey</option><option>United Kingdom</option><option>United States</option><option>India</option><option>China</option></datalist>
     </section>
@@ -118,7 +118,7 @@
      <div class="ap-g2">
       <div class="fld"><label for="f_oln">Landlord name or company</label><input id="f_oln" name="old_landlord" required></div>
       <div class="fld"><label for="f_ole">Landlord email</label><input id="f_ole" name="old_landlord_email" type="email" required></div>
-      <div class="fld full"><label for="f_ola">Landlord address</label><input id="f_ola" name="old_landlord_address" required></div>
+      <div class="fld full"><span class="lbl">Landlord address</span><div class="addr"><div class="fld"><label for="f_oll_st">Street</label><input id="f_oll_st" name="oll_street" required></div><div class="fld"><label for="f_oll_no">Number</label><input id="f_oll_no" name="oll_house_no" required maxlength="10"></div><div class="fld"><label for="f_oll_zip">Postcode</label><input id="f_oll_zip" name="oll_postcode" required inputmode="numeric" maxlength="10"></div><div class="fld"><label for="f_oll_city">City</label><input id="f_oll_city" name="oll_city" required></div></div></div>
       <div class="fld"><label for="f_le">Lease ends on</label><input id="f_le" name="lease_end" type="date" required></div>
       <div class="fld"><label for="f_ho">Handover of the keys</label><input id="f_ho" name="handover_date" type="date" required></div>
      </div>
@@ -131,15 +131,15 @@
       <div class="fld"><label for="f_dmn">What is damaged?</label><input id="f_dmn" name="damage_note"></div>
      </div>
      <div class="files">
-      <div class="file" data-f="deposit_proof"><div><b>Deposit receipt, old flat</b><small>Bank transfer or deposit-account statement</small></div><label class="bt2">Choose file<input type="file" accept=".pdf,image/*" data-req="1"></label></div>
+      <div class="file" data-f="deposit_proof"><div><b>Rental contract, old flat</b><small>Showing the deposit you paid</small></div><label class="bt2">Choose file<input type="file" accept=".pdf,image/*" data-req="1"></label></div>
       <div class="file" data-f="old_lease" id="oldLeaseRow" hidden><div><b>Old lease and handover report</b><small>Needed when there is known damage</small></div><label class="bt2">Choose file<input type="file" accept=".pdf,image/*" data-req="1"></label></div>
      </div>
      <h4>New flat</h4>
      <div class="ap-g2">
       <div class="fld"><label for="f_nln">Landlord name or company</label><input id="f_nln" name="new_landlord" required></div>
       <div class="fld"><label for="f_nle">Landlord email</label><input id="f_nle" name="new_landlord_email" type="email" required></div>
-      <div class="fld full"><label for="f_nla">Landlord address</label><input id="f_nla" name="new_landlord_address" required></div>
-      <div class="fld full"><label for="f_na">Address of your new flat</label><input id="f_na" name="new_address" required></div>
+      <div class="fld full"><span class="lbl">Landlord address</span><div class="addr"><div class="fld"><label for="f_nll_st">Street</label><input id="f_nll_st" name="nll_street" required></div><div class="fld"><label for="f_nll_no">Number</label><input id="f_nll_no" name="nll_house_no" required maxlength="10"></div><div class="fld"><label for="f_nll_zip">Postcode</label><input id="f_nll_zip" name="nll_postcode" required inputmode="numeric" maxlength="10"></div><div class="fld"><label for="f_nll_city">City</label><input id="f_nll_city" name="nll_city" required></div></div></div>
+      <div class="fld full"><span class="lbl">Address of your new flat</span><div class="addr"><div class="fld"><label for="f_new_st">Street</label><input id="f_new_st" name="new_street" required></div><div class="fld"><label for="f_new_no">Number</label><input id="f_new_no" name="new_house_no" required maxlength="10"></div><div class="fld"><label for="f_new_zip">Postcode</label><input id="f_new_zip" name="new_postcode" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" title="Five-digit German postcode"></div><div class="fld"><label for="f_new_city">City</label><input id="f_new_city" name="new_city" required></div></div></div>
       <div class="fld"><label for="f_iban">Landlord's deposit account (IBAN)</label><input id="f_iban" name="new_landlord_iban" required autocomplete="off" placeholder="DE00 0000 0000 0000 0000 00"></div>
       <div class="fld"><label for="f_iah">Account holder</label><input id="f_iah" name="new_landlord_account_holder" required></div>
      </div>
@@ -204,7 +204,7 @@
       <div class="more">
        <ul class="docs"><li>Loan contract, including the assignment of your old deposit refund to the partner bank</li><li>Information on your right of withdrawal</li><li>European Standard Consumer Credit Information (from step 7)</li></ul>
        <label class="chk"><input type="checkbox" required name="consent_assignment" value="yes"><span>I agree that my old deposit refund is paid to the partner bank to repay the loan.</span></label>
-       <label class="chk"><input type="checkbox" required name="consent_withdrawal" value="yes"><span>I have read the information on my 14-day right of withdrawal.</span></label>
+       <label class="chk"><input type="checkbox" required name="consent_withdrawal" value="yes"><span>I have read the information on my 14-day right of withdrawal (see the <a href="terms.html" target="_blank" rel="noopener">terms of use</a> and <a href="legal.html" target="_blank" rel="noopener">legal notice</a>).</span></label>
        <div class="qes" id="qes"><button type="button" class="bt2 pri" id="qesGo">Sign with Swisscom</button></div>
       </div></div>
      <input type="hidden" name="qes_status" id="h_qes"><input type="hidden" name="signature" id="h_sig">

@@ -123,7 +123,6 @@ window.BRIDGE_PRICING=PRICING;
     if(i===S.FIN&&val('has_loans')==='yes'&&!(+$('f_loan').value>0)){$('f_loan').classList.add('bad');return err('Enter how much you still owe.');}
     if(i===S.FLATS){
       if(val('known_damage')==='yes'&&!(+$('f_dmg').value>0)){$('f_dmg').classList.add('bad');return err('Estimate what the damage costs.');}
-      if($('f_ole').value.toLowerCase()===$('f_nle').value.toLowerCase())return err('Old and new landlord need different email addresses.');
       if(!/^[A-Z]{2}\d{2}[A-Z0-9 ]{10,32}$/i.test($('f_iban').value.trim())){$('f_iban').classList.add('bad');return err('Check the IBAN: it starts with two letters and two digits, e.g. DE89 3704 …');}
     }
     if(i===S.OFFER){
@@ -481,6 +480,8 @@ window.BRIDGE_PRICING=PRICING;
     new FormData(form).forEach(function(v,k){if(typeof v==='string')d[k]=v;});
     ['consent_terms','consent_assignment','consent_withdrawal','new_landlord_wants_cash','schufa_consent'].forEach(function(k){if(!d[k])d[k]='no';});
     delete d.ac_mode;d.case_id=CASE;d.last_step=step;d.identity_status=d.identity||null;d.bank_status=d.bank||null;d.documents=docList();
+    [['cur','current_address'],['oll','old_landlord_address'],['nll','new_landlord_address'],['new','new_address']].forEach(function(a){var p=a[0];
+      var s=[(d[p+'_street']||'')+' '+(d[p+'_house_no']||''),(d[p+'_postcode']||'')+' '+(d[p+'_city']||'')].map(function(x){return x.trim();}).filter(Boolean).join(', ');if(s)d[a[1]]=s;});
     if(st.score!=null)d.schufa_score=st.score;return d;}
   function savedNote(ok){var n=$('apSaved');if(!n)return;n.textContent=ok?'Saved':'';n.classList.toggle('on',!!ok);clearTimeout(n._t);n._t=setTimeout(function(){n.classList.remove('on');},2200);}
   function canSave(){return !!(AUTH.user&&AUTH.sb);}

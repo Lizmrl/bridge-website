@@ -27,6 +27,7 @@ const DETAILS = {
   new_landlord_address: str(200), new_landlord_iban: str(40), new_landlord_account_holder: str(120),
   schufa_available: yn, schufa_cert: str(40), schufa_score: num, schufa_consent: yn,
   consent_withdrawal: yn, qes_status: str(80),
+  ...Object.fromEntries(["cur", "oll", "nll", "new"].flatMap((p) => [[p + "_street", str(120)], [p + "_house_no", str(10)], [p + "_postcode", str(10)], [p + "_city", str(80)]])),
 };
 const APPLICATION = {
   first_name: str(80), last_name: str(80), email: str(200), phone: str(40), birth_date: date, current_address: str(200),

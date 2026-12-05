@@ -719,3 +719,9 @@ select.sel:focus{outline:0;border-color:#3D8BFF;box-shadow:0 1px 0 #3D8BFF}
 .statement h2{color:#FFFFFF}
 .statement h2 span{color:#8EC2F7}
 .statement p{color:#FFFFFF;opacity:.85}
+
+/* split address fields: street and number, then postcode and city */
+.fld .lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.addr{display:grid;grid-template-columns:140px 1fr 110px;grid-template-areas:"st st no" "zip city city";gap:10px 12px}
+.addr .fld:nth-child(1){grid-area:st}.addr .fld:nth-child(2){grid-area:no}.addr .fld:nth-child(3){grid-area:zip}.addr .fld:nth-child(4){grid-area:city}
+.addr .fld label{font-size:12px}

@@ -646,3 +646,9 @@ select.sel:focus{outline:0;border-color:#3D8BFF;box-shadow:0 1px 0 #3D8BFF}
 .tlcard{background:repeating-linear-gradient(135deg,rgba(140,196,255,.3) 0 1px,transparent 1px 12px),linear-gradient(120deg,#0B2545 0%,#163B66 55%,#2C5E96 100%)!important;border:0!important;border-radius:28px!important;padding:28px 28px 18px!important;box-shadow:0 30px 80px -40px rgba(4,14,30,.6)!important}
 .tlcard .chip{background:rgba(255,255,255,.08);color:#D3E2F5;border-color:rgba(140,196,255,.45)}
 .tlcard .chip.dk{background:#8CC4FF;color:#0B2545;border-color:#8CC4FF}
+/* problem timeline: one wide, clean navy strip */
+.gaptext{max-width:720px}
+.tlstrip{margin-top:48px;background:linear-gradient(100deg,#0B2545 0%,#163B66 60%,#24507F 100%);padding:28px 0 18px}
+.tlstrip svg{display:block;width:100%;height:auto}
+.tlstrip text{font-family:"Geist",Arial,sans-serif}
+@media(max-width:640px){.tlstrip .tlscroll svg{width:760px}}

@@ -11,7 +11,6 @@ export const TERMS = {
   refund_months: 4,              // landlords usually refund after 3 to 6 months; we assume 4
   max_months: 12,                // part can be held back until the utility bill (§ 556(3) BGB)
   fee_cap_share: 0.045,          // Bridge's fees stay below one year of a deposit-guarantee premium (~4.5%)
-  bank_commission_share: 0.2,    // share of the interest the partner bank pays Bridge (assumption, to agree)
   deduction_share: 0.03,         // expected deduction from the old deposit, on average (assumption)
   bands: {                       // interest adjustment, credit fee (share of the guarantee), assumed default rate
     A: { label: "very good", rate_adj: -0.020, fee_share: 0.0025, pd: 0.01 },
@@ -42,7 +41,6 @@ export function quote({ oldDeposit, newDeposit, profile, band, damageEur }) {
 
   // internal risk view: what we expect the tenant to owe after the refund, and the expected loss on it
   const shortfall = TERMS.deduction_share * ov + Math.max((Number(damageEur) || 0) - (ov - g), 0);
-  const commission = interest * TERMS.bank_commission_share;
 
   return {
     guarantee: g, topup: Math.max(nv - g, 0), months,
@@ -50,8 +48,8 @@ export function quote({ oldDeposit, newDeposit, profile, band, damageEur }) {
     flat_fee: flat, credit_fee: creditFee, fee, total: +(interest + fee).toFixed(2), aprc: +aprc.toFixed(4),
     // internal, stored with the case but not shown to customers
     _risk: { pd_tenant: t.pd, expected_deduction_share: TERMS.deduction_share, expected_shortfall_eur: +shortfall.toFixed(2),
-             expected_loss_eur: +(t.pd * shortfall).toFixed(2), bank_commission_eur: +commission.toFixed(2),
-             bridge_revenue_eur: +(fee + commission).toFixed(2), terms: TERMS.version,
+             expected_loss_eur: +(t.pd * shortfall).toFixed(2),
+             bridge_revenue_eur: fee, terms: TERMS.version,
              ...(credit ? { credit_points: credit.points, credit_parts: credit.parts, scorecard: credit.version } : {}) },
   };
 }

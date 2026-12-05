@@ -24,7 +24,7 @@ The pricing is a simple, rule-based model in two files:
 | D | 6–7 | 10.41% | 0.85% | 10% |
 | E | 8+ | 11.91% | 1.50% | 20% |
 
-Example, €1,500: band A €63.55, C €78.55, E €107.55 in total. Bridge earns the fees (€34 in band C) plus 20% of the interest from the bank (assumption).
+Example, €1,500: band A €63.55, C €78.55, E €107.55 in total. Bridge earns the two fees (€34 in band C); the interest goes to the partner bank.
 
 ## Internal risk check
 

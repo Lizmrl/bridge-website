@@ -1,54 +1,36 @@
-// Credit scorecard: probability that the tenant does not repay what they owe Bridge
-// (a deduction from the old deposit refund, or the full loan if the old landlord pays the refund to the tenant by mistake).
-// Server-side only. Expert-set logistic scorecard in the style of German consumer-credit scoring:
-// SCHUFA score bands, rent burden, existing debt, employment and tenure.
+// Credit score: a simple points scorecard that puts the tenant in a credit band A–E.
+// Server-side only. More points = more risk. Points are set by the team from common
+// German consumer-credit practice (SCHUFA, rent burden, job, debt) and will be checked against real repayments.
 // Nationality, marital status and place of birth are collected for identification (KYC) only and never scored.
 
-const sig = (x) => 1 / (1 + Math.exp(-x));
 const n = (v) => { const x = parseFloat(v); return Number.isFinite(x) ? x : null; };
+const yearsSince = (d) => { const t = Date.parse(d); return Number.isFinite(t) ? (Date.now() - t) / (365.25 * 864e5) : null; };
 
 export const SCORECARD = {
-  version: "scorecard-2026-11-29",
-  intercept: -3.6, // ~2.7% before any adjustment
-  // SCHUFA Basisscore bands (published SCHUFA risk classes)
-  schufa: [[97.5, 0], [95, 0.3], [90, 0.6], [80, 1.0], [50, 1.5], [0, 2.0]],
-  schufa_unknown: 0.3,
-  // warm rent / monthly net income
-  rent_burden: [[0.3, 0], [0.4, 0.2], [0.5, 0.45], [Infinity, 0.75]],
-  income_unknown: 0.5,
-  // outstanding loans / yearly net income
-  debt_ratio: [[0, 0], [0.25, 0.15], [0.5, 0.3], [Infinity, 0.55]],
-  employment: { civil_servant: -0.4, permanent: -0.2, retired: -0.1, fixed_term: 0.2, apprentice: 0.25,
-                self_employed: 0.3, student: 0.35, not_employed: 0.75 },
-  short_tenure: 0.2,          // in the current job for less than a year
-  per_child: 0.05, max_children: 3,
-  no_liability_insurance: 0.15,
-  known_damage: 0.25,
-  under_25: 0.2,
+  version: "scorecard-2026-12-05",
+  // SCHUFA Basisscore: at least this score -> points
+  schufa: [[97.5, 0], [95, 1], [90, 2], [80, 3], [0, 4]], schufa_unknown: 2,
+  // warm rent / monthly net income: at most this share -> points
+  rent_burden: [[0.3, 0], [0.4, 1], [0.5, 2], [Infinity, 3]], income_unknown: 2,
+  employment: { civil_servant: 0, permanent: 0, retired: 0, fixed_term: 1, apprentice: 1, self_employed: 1, student: 2, not_employed: 3 },
+  high_debt: 1,      // outstanding loans above half a year's net income
+  known_damage: 1,   // damage in the old flat the tenant already knows about
+  // total points -> band
+  bands: [[1, "A"], [3, "B"], [5, "C"], [7, "D"], [Infinity, "E"]],
 };
 
-const band = (bands, x) => { for (const [lim, w] of bands) if (x <= lim) return w; return bands[bands.length - 1][1]; };
-const yearsSince = (d, now = new Date()) => { const t = Date.parse(d); return Number.isFinite(t) ? (now - t) / (365.25 * 864e5) : null; };
-
-// profile: { schufa_score, net_income, new_rent, loans_outstanding, employment, employment_start,
-//            minor_children, liability_insurance, known_damage, birth_date }
-export function creditPD(p = {}) {
+// profile: { schufa_score, net_income, new_rent, has_loans, loans_outstanding, employment, known_damage }
+export function creditScore(p = {}) {
   const S = SCORECARD, parts = {};
   const score = n(p.schufa_score);
   parts.schufa = score == null ? S.schufa_unknown : S.schufa.find(([lim]) => score >= lim)[1];
-  const inc = n(p.net_income), rent = n(p.new_rent);
-  parts.rent_burden = inc && inc > 0 ? band(S.rent_burden, (rent || 0) / inc) : S.income_unknown;
+  const inc = n(p.net_income), rent = n(p.new_rent) || 0;
+  parts.rent_burden = inc && inc > 0 ? S.rent_burden.find(([lim]) => rent / inc <= lim)[1] : S.income_unknown;
+  parts.employment = S.employment[p.employment] ?? 1;
   const loans = p.has_loans === "yes" || p.has_loans === true ? (n(p.loans_outstanding) || 0) : 0;
-  parts.debt = inc && inc > 0 ? (loans <= 0 ? 0 : band(S.debt_ratio.slice(1), loans / (inc * 12))) : (loans > 0 ? 0.3 : 0);
-  parts.employment = S.employment[p.employment] ?? 0.25;
-  const ten = yearsSince(p.employment_start);
-  parts.tenure = ten != null && ten < 1 && !["retired", "student", "not_employed"].includes(p.employment) ? S.short_tenure : 0;
-  parts.children = S.per_child * Math.min(Math.max(parseInt(p.minor_children, 10) || 0, 0), S.max_children);
-  parts.insurance = p.liability_insurance === "no" ? S.no_liability_insurance : 0;
+  parts.debt = inc && inc > 0 && loans > inc * 6 ? S.high_debt : 0;
   parts.damage = p.known_damage === "yes" ? S.known_damage : 0;
-  const age = yearsSince(p.birth_date);
-  parts.age = age != null && age < 25 ? S.under_25 : 0;
-  const logit = S.intercept + Object.values(parts).reduce((a, b) => a + b, 0);
-  return { pd: sig(logit), logit, parts, version: S.version };
+  const points = Object.values(parts).reduce((a, b) => a + b, 0);
+  const band = S.bands.find(([max]) => points <= max)[1];
+  return { points, band, parts, version: S.version };
 }
-

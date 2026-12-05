@@ -713,3 +713,9 @@ select.sel:focus{outline:0;border-color:#3D8BFF;box-shadow:0 1px 0 #3D8BFF}
 #landlords{padding-top:0}
 #landlords .wrap::before{content:"";display:block;height:1px;background:rgba(23,63,128,.08);margin-bottom:calc(var(--sec)*.75);grid-column:1/-1}
 @media(max-width:860px){.gapsec2{padding:56px 0}.statement{padding:var(--sec) 0}}
+
+/* statement band: theme gradient */
+.statement{background:linear-gradient(135deg,#163C7A,#2B66B6);color:#FFFFFF}
+.statement h2{color:#FFFFFF}
+.statement h2 span{color:#8EC2F7}
+.statement p{color:#FFFFFF;opacity:.85}

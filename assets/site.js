@@ -69,7 +69,10 @@
   var pick=function(t){tabs.forEach(function(x){x.setAttribute('aria-selected',x.dataset.t===t);});
     document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.id==='p-'+t);});};
   tabs.forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.t);});});
-  if(tabs.length){if(location.hash==='#tenants')pick('tenant');if(location.hash==='#landlords')pick('landlord');}
+  document.querySelectorAll('a[href="#top"]').forEach(function(x){x.addEventListener('click',function(ev){ev.preventDefault();history.replaceState(null,'',location.pathname);window.scrollTo({top:0,behavior:red?'auto':'smooth'});});});
+  var fromHash=function(){if(location.hash==='#tenants')pick('tenant');if(location.hash==='#landlords')pick('landlord');};
+  if(tabs.length){fromHash();window.addEventListener('hashchange',fromHash);
+    document.querySelectorAll('a[href$="#landlords"]').forEach(function(a){a.addEventListener('click',function(){pick('landlord');});});}
 
 
   /* save to the database (see assets/app.js); resolves true when saved */

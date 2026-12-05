@@ -117,3 +117,7 @@
 
 /* problem chart: on phones the chart scrolls sideways; start at the move */
 document.querySelectorAll('.tlscroll').forEach(function(e){if(e.scrollWidth>e.clientWidth)e.scrollLeft=130;});
+
+/* problem visual: live readout follows the scanning line */
+(function(){var r=document.querySelector('.gapviz .gread');if(!r||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;var t0=performance.now(),last='';
+function f(n){var x=40+((n-t0)%6000)/6000*480,s=x<150?'Old deposit locked':x<420?'Bridge active · day '+Math.round((x-150)/270*150):'Refund in · Bridge closed';if(s!==last){r.textContent=s;last=s;}requestAnimationFrame(f);}requestAnimationFrame(f);})();

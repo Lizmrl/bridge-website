@@ -641,3 +641,13 @@ select.sel:focus{outline:0;border-color:#3D8BFF;box-shadow:0 1px 0 #3D8BFF}
 .panel .mv-list li{margin:0;padding:10px 0;border-top:1px solid #EEF2F6;gap:12px}
 .panel .mv-list li:before{display:none}
 .scene-mv .mv-tag{right:4px;top:22px;bottom:auto}
+
+/* tenant illustration: stress, then relief */
+.mood .m-happy,.mood .calm{opacity:0}
+.mood .stress{animation:jit .5s ease-in-out infinite alternate}
+@keyframes jit{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+.mood .m-sad,.mood .m-happy,.mood .calm,.mood .worry,.mood .stress,.mood .brow{transition:opacity .6s ease}
+.scene-mv.relief .mood .m-sad,.scene-mv.relief .mood .worry,.scene-mv.relief .mood .stress,.scene-mv.relief .mood .brow{opacity:0}
+.scene-mv.relief .mood .m-happy,.scene-mv.relief .mood .calm{opacity:1}
+.scene-mv.relief .mood .person{animation:nod .8s ease .2s}
+@keyframes nod{40%{transform:translate(150px,192px)}}

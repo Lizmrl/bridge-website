@@ -684,3 +684,14 @@ select.sel:focus{outline:0;border-color:#3D8BFF;box-shadow:0 1px 0 #3D8BFF}
 .techsec .gaptext p{color:var(--text)}
 .techsec .beam-line{background:linear-gradient(90deg,transparent,rgba(11,37,69,.18) 12%,rgba(11,37,69,.18) 88%,transparent)}
 .techsec .beam-pulse{height:2px;top:-.5px;background:linear-gradient(90deg,transparent,#8CC4FF 60%,#2F6FED);box-shadow:none}
+/* problem section: compact, text left, tech timeline right */
+.gapsec2{padding:56px 0}
+.gapsec2 h2{line-height:1.1}
+.gapviz{display:block;width:100%;height:auto;font-family:"Geist",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.gapviz .flowdash{animation:gdash 1.2s linear infinite}
+@keyframes gdash{to{stroke-dashoffset:-18}}
+@media(max-width:860px){.gapsec2{padding:40px 0}}
+.gapsec2 .split2{grid-template-columns:1fr 1fr}
+.gapsec2 h2{font-size:clamp(28px,3vw,38px)}
+@media(max-width:860px){.gapscroll{overflow-x:auto;margin:0 -24px;padding:0 24px;scrollbar-width:none}.gapscroll::-webkit-scrollbar{display:none}.gapscroll .gapviz{width:560px;max-width:none}}
+.gapsec2 h2{font-size:clamp(28px,2.6vw,34px)}

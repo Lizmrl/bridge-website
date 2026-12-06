@@ -2,7 +2,7 @@
    rate    standard consumer rate (Bundesbank, new consumer loans, Sept 2026); the server adjusts it by credit band
    flat    flat fee to Bridge for every case
    months  fallback wait for the old refund when the server can't be reached
-   buffer  share of the old deposit Bridge guarantees (1 = all of it, up to the new deposit)
+   buffer  share of the old deposit the partner bank covers (1 = all of it, up to the new deposit)
    The fee itself is calculated on the server (/api/quote); the model is never sent to the browser. */
 var PRICING={rate:0.0891,flat:25,months:4,buffer:1};
 window.BRIDGE_PRICING=PRICING;
@@ -294,8 +294,8 @@ window.BRIDGE_PRICING=PRICING;
       saveDB('application',appData(S.OFFER));return q;});
   }
   function paint(nv){
-    $('oLbl').textContent=Q.cash?'The partner bank pays your new landlord':'Bridge guarantees to your new landlord';
-    $('oGl').textContent=Q.cash?'Paid by the partner bank':'Covered by Bridge';
+    $('oLbl').textContent=Q.cash?'The partner bank pays your new landlord':'The partner bank guarantees to your new landlord';
+    $('oGl').textContent=Q.cash?'Paid by the partner bank':'Covered by the partner bank';
     $('oG').textContent=eur(Q.g);$('oG2').textContent=eur(Q.g);$('oN').textContent=eur(nv);$('oT').textContent=eur(Q.t);
     $('oB').textContent=Q.band+', '+Q.bandLabel;$('oR').textContent=pc(Q.rate)+' a year';
     $('oIl').textContent='Bank interest, about '+Q.months.toFixed(1)+' months at '+pc(Q.rate);
@@ -459,8 +459,8 @@ window.BRIDGE_PRICING=PRICING;
 
   /* ---------- case page: landlord agreements (simulated) ---------- */
   function syncNew(){var cash=$('f_cash').checked;
-    $('newDesc').textContent=cash?'Your new landlord wants cash. The partner bank pays the covered part to their deposit account, never to you.':'Your new landlord agrees to accept a Bridge guarantee instead of cash for the covered part.';
-    $('c_new').querySelector('b').textContent=cash?'New landlord accepts payment from the partner bank':'New landlord accepts the Bridge guarantee';}
+    $('newDesc').textContent=cash?'Your new landlord wants cash. The partner bank pays the covered part to their deposit account, never to you.':'Your new landlord agrees to accept a guarantee from our partner bank instead of cash for the covered part.';
+    $('c_new').querySelector('b').textContent=cash?'New landlord accepts payment from the partner bank':'New landlord accepts the bank guarantee';}
   function landlord(k,status,mail){
     var id=k==='old'?'c_old':'c_new';st[k]=status;$('h_'+k).value=status;
     if(status==='signed'){card(id,'ok',k==='old'?'Signed, refund goes to the bank':'Accepted',false);return;}
@@ -523,7 +523,7 @@ window.BRIDGE_PRICING=PRICING;
       ['d','Application, credit check and identification',''],
       ['d','Contract signed (qualified e-signature)',c.at?fmt(c.at):''],
       [c.old==='signed'?'d':'n',(c.oldL||'Old landlord')+' agrees to pay the refund to the partner bank',c.old==='signed'?'done':c.old==='sent'?'waiting':''],
-      [c.new==='signed'?'d':'n',(c.newL||'New landlord')+(c.cash?' accepts payment from the partner bank':' accepts the Bridge guarantee'),c.new==='signed'?'done':c.new==='sent'?'waiting':''],
+      [c.new==='signed'?'d':'n',(c.newL||'New landlord')+(c.cash?' accepts payment from the partner bank':' accepts the bank guarantee'),c.new==='signed'?'done':c.new==='sent'?'waiting':''],
       [signedBoth?'n':'w',c.cash?'Partner bank pays '+(c.newL||'your new landlord'):'Guarantee sent to '+(c.newL||'your new landlord'),signedBoth?'within 24 h':''],
       ['w','Old flat handed over',c.handover||c.moveOut?fmt(c.handover||c.moveOut):''],
       ['w','Refund paid to the bank, loan closed',c.moveOut?'about '+fmt(addMonths(c.moveOut,Math.round(c.months||PRICING.months))):'']

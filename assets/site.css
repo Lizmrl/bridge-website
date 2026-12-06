@@ -737,3 +737,8 @@ select.sel:focus{outline:0;border-color:#3D8BFF;box-shadow:0 1px 0 #3D8BFF}
   .statement.has-photo{padding-top:0;background:#163C7A}
   .statement.has-photo .wrap{padding-top:48px}
 }
+.statement.has-photo{padding:72px 0}
+.statement.has-photo h2{font-size:clamp(48px,7vw,104px)}
+.statement.has-photo p{margin-top:20px}
+@media(max-width:860px){.statement.has-photo{padding:0 0 48px}.statement .stmt-photo{height:200px}.statement.has-photo .wrap{padding-top:36px}}
+.statement.has-photo .stmt-photo{object-position:60% 8%}@media(max-width:860px){.statement.has-photo .stmt-photo{object-position:85% 15%}}

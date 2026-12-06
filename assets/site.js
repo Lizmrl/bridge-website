@@ -50,20 +50,6 @@
   if(red){document.querySelectorAll('animateMotion').forEach(function(x){x.remove();});document.querySelectorAll('.flow').forEach(function(c){c.remove();});}
 
 
-  /* animated product scenes: play once when visible */
-  var scenes=[].slice.call(document.querySelectorAll('.scene'));
-  var countUp=function(el){var to=+el.dataset.count,t0=null,d=to>20?1800:1200;var f=function(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/d);el.textContent=Math.round(to*k).toLocaleString('en-US');if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);};
-  var finish=function(sc){sc.classList.add('done');sc.querySelectorAll('.callout').forEach(function(c){c.classList.add('in');});sc.querySelectorAll('.case-steps li,.mv-list li').forEach(function(l){l.classList.add('done');});
-    var bar=sc.querySelector('.case-bar i');if(bar)bar.style.width='100%';sc.querySelectorAll('[data-count]').forEach(function(e){e.textContent=(+e.dataset.count).toLocaleString('en-US');});
-    };
-  var play=function(sc){sc.classList.add('play');var T=function(ms,fn){setTimeout(fn,ms);};
-    sc.querySelectorAll('[data-count]').forEach(countUp);
-    if(sc.id==='sceneMove'){}
-    else{var rs=sc.querySelectorAll('.tr:not(.th)');rs.forEach(function(r,i){T(300+i*450,function(){r.classList.add('hl');T(500,function(){r.classList.remove('hl');});});});
-      T(1800,function(){rs[2].classList.add('hl','flip');});T(2300,function(){sc.querySelector('.cert').classList.add('in');});T(3000,function(){rs[2].classList.remove('hl');});}};
-  if(scenes.length){if(red||!('IntersectionObserver' in window)){scenes.forEach(finish);}
-    else{var vo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){vo.unobserve(e.target);play(e.target);}});},{threshold:.35});scenes.forEach(function(s){vo.observe(s);});}}
-
   /* tenant / landlord tabs (also follows #tenants or #landlords in the address) */
   var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
   var pick=function(t){tabs.forEach(function(x){x.setAttribute('aria-selected',x.dataset.t===t);});
@@ -73,7 +59,6 @@
   var fromHash=function(){if(location.hash==='#tenants')pick('tenant');if(location.hash==='#landlords')pick('landlord');};
   if(tabs.length){fromHash();window.addEventListener('hashchange',fromHash);
     document.querySelectorAll('a[href$="#landlords"]').forEach(function(a){a.addEventListener('click',function(){pick('landlord');});});}
-
 
   /* save to the database (see assets/app.js); resolves true when saved */
   var saveFirst=function(type,row){return window.bridgeSave?window.bridgeSave(type,row):Promise.resolve(false);};
@@ -88,7 +73,7 @@
     err.textContent='';var b=f.querySelector('button[type=submit]'),d={};new FormData(f).forEach(function(v,key){d[key]=v;});
     b.disabled=true;b.textContent='Sending…';
     var m={name:d.name,email:d.email,topic:d.topic,message:d.message,consent:d.consent};
-    saveFirst('contact',m,d).then(function(ok){
+    saveFirst('contact',m).then(function(ok){
       if(ok){f.hidden=true;$('cThanks').hidden=false;return;}
       b.disabled=false;b.textContent='Send message';err.textContent='Your message couldn\'t be sent. Try again in a moment.';});});
   if(cf)cf.addEventListener('input',function(e){e.target.classList.remove('bad');$('cErr').textContent='';});
@@ -114,9 +99,6 @@
   var tp=new URLSearchParams(location.search).get('topic');
   if(cf&&tp){var r=cf.querySelector('input[name=topic][value="'+tp+'"]');if(r)r.checked=true;}
 })();
-
-/* problem chart: on phones the chart scrolls sideways; start at the move */
-document.querySelectorAll('.tlscroll').forEach(function(e){if(e.scrollWidth>e.clientWidth)e.scrollLeft=130;});
 
 /* problem visual: live readout follows the scanning line */
 (function(){var r=document.querySelector('.gapviz .gread');if(!r||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;var t0=performance.now(),last='';

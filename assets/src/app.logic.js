@@ -332,7 +332,6 @@ window.BRIDGE_PRICING=PRICING;
     var b=a.querySelector('.pri');if(b){b.style.display=btn===false?'none':'';if(typeof btn==='string')b.textContent=btn;}return a;}
   document.querySelectorAll('[data-sim]').forEach(function(b){b.addEventListener('click',function(){
     if(b.dataset.sim==='bank')return bankFlow(b);
-    if(AUTH.stripe&&AUTH.user)return stripeId(b);
     idFlow(b);
   });});
   function idFlow(btn){
@@ -403,22 +402,6 @@ window.BRIDGE_PRICING=PRICING;
     };
     $('qesOk').addEventListener('click',ok);$('f_qc').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ok();}});
   });
-  /* optional: Stripe Identity when Stripe test keys are set (not used in the presentation) */
-  function loadStripe(){return window.Stripe?Promise.resolve(window.Stripe):new Promise(function(res,rej){var t=document.createElement('script');t.src='https://js.stripe.com/v3/';t.onload=function(){res(window.Stripe);};t.onerror=rej;document.head.appendChild(t);});}
-  function stripeId(btn){
-    var s=$('c_id').querySelector('.st');btn.disabled=true;s.className='st';s.innerHTML='<span class="spin"></span> Opening ID check…';
-    var sess=null,fail=function(m){btn.disabled=false;card('c_id','','Not verified','Try again');err(m||'The ID check didn\'t finish. Try again.');};
-    authFetch('/api/identity',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({case:CASE})})
-    .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j;});})
-    .then(function(j){sess=j;return loadStripe();})
-    .then(function(S2){return S2(AUTH.stripe).verifyIdentity(sess.client_secret);})
-    .then(function(res){if(res&&res.error)throw new Error(res.error.message);s.innerHTML='<span class="spin"></span> Checking result…';
-      var tries=0;(function poll(){authFetch('/api/identity?id='+sess.id).then(function(r){return r.json();}).then(function(j){
-        if(j.status==='verified'||j.status==='processing'){st.id=true;$('h_id').value='stripe '+j.status+' '+sess.id;card('c_id','ok','Verified',false);btn.disabled=false;return;}
-        if(j.status==='requires_input')return fail('Stripe couldn\'t verify the document. Try again.');
-        if(++tries<10)setTimeout(poll,1500);else fail();}).catch(function(){fail();});})();})
-    .catch(function(e){fail(e&&e.message);});
-  }
 
   /* ---------- bank connection: test-mode flow (alternative to the statement upload) ---------- */
   var BANKS=['Sparkasse','Deutsche Bank','Commerzbank','ING','DKB','N26','Postbank','Volksbank Raiffeisenbank','HypoVereinsbank','comdirect','Targobank','Santander'];
@@ -546,7 +529,7 @@ window.BRIDGE_PRICING=PRICING;
     if(ask){prefillUser();open(0);}}
 
   /* ---------- accounts (Supabase Auth) ---------- */
-  var AUTH={sb:null,user:null,on:false,demo:false,pending:null,mode:'signup',stripe:null};
+  var AUTH={sb:null,user:null,on:false,demo:false,pending:null,mode:'signup'};
   var local=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   function token(){return AUTH.sb?AUTH.sb.auth.getSession().then(function(r){return r.data.session?r.data.session.access_token:null;}):Promise.resolve(null);}
   function authFetch(url,opts){opts=opts||{};return token().then(function(t){var h=Object.assign({},opts.headers||{});if(t)h.Authorization='Bearer '+t;return fetch(url,Object.assign({},opts,{headers:h}));});}
@@ -670,7 +653,6 @@ window.BRIDGE_PRICING=PRICING;
 
   /* boot */
   fetch('/api/config').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(c){
-    AUTH.stripe=c.stripe||null;
     if(!c.auth||!window.supabase)throw 0;
     AUTH.on=true;AUTH.sb=window.supabase.createClient(c.url,c.key);
     AUTH.sb.auth.onAuthStateChange(function(ev,s){AUTH.user=s?s.user:null;header();

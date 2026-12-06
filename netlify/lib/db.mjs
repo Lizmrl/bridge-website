@@ -20,12 +20,6 @@ async function call(path, { method = "GET", body, prefer } = {}) {
 export const insert = (table, row) => call(table, { method: "POST", body: row, prefer: "return=minimal" });
 export const upsert = (table, row, key) =>
   call(`${table}?on_conflict=${key}`, { method: "POST", body: row, prefer: "resolution=merge-duplicates,return=minimal" });
-export const update = (table, match, patch) =>
-  call(`${table}?${Object.entries(match).map(([k, v]) => `${k}=eq.${encodeURIComponent(v)}`).join("&")}`, { method: "PATCH", body: patch, prefer: "return=minimal" });
-
-// Never let a database hiccup break the user's flow.
-export async function safe(p) { try { return await p; } catch (e) { console.error(e); return null; } }
-
 export const select = (table, query) => call(`${table}?${query}`);
 
 // Who owns a case? null if the case doesn't exist yet.

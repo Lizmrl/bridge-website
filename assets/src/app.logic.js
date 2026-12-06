@@ -179,7 +179,7 @@ window.BRIDGE_PRICING=PRICING;
   function acctView(){
     var u=AUTH.user;$('acNew').hidden=!!u;$('acHave').hidden=!u;
     if(u){$('acWho').textContent=u.email;$('f_em').value=u.email;}
-    $('f_em').required=$('f_pw').required=!u&&!(AUTH.demo&&!AUTH.on);
+    $('f_em').required=$('f_pw').required=!u;
   }
   [].forEach.call(form.querySelectorAll('[name=ac_mode]'),function(r){r.addEventListener('change',function(){var lg=val('ac_mode')==='login';$('f_pw').autocomplete=lg?'current-password':'new-password';$('pwHint').hidden=lg;});});
   var OTP=null;
@@ -200,7 +200,7 @@ window.BRIDGE_PRICING=PRICING;
   $('f_ph').addEventListener('input',function(){if(st.phone){st.phone=false;$('h_phv').value='';$('otpSend').hidden=false;$('otpNote').hidden=true;}});
   /* create the account or log in, then save everything so far */
   function account(){
-    if(AUTH.user||(AUTH.demo&&!AUTH.on))return Promise.resolve(true);
+    if(AUTH.user)return Promise.resolve(true);
     if(!AUTH.sb)return Promise.resolve(err('Accounts aren\'t connected on this site yet.'));
     var em=$('f_em').value.trim(),pw=$('f_pw').value,lg=val('ac_mode')==='login';
     var p=lg?AUTH.sb.auth.signInWithPassword({email:em,password:pw})
@@ -471,6 +471,7 @@ window.BRIDGE_PRICING=PRICING;
   $('apNext').addEventListener('click',function(){
     if(cur===LAST)return close();
     if(!check(cur))return;
+    if(cur>S.ACCT&&!canSave()){go(S.ACCT);return err('Log in to continue. A case is only created and saved inside your account.');}
     if(cur===S.ACCT){
       var b=$('apNext');b.disabled=true;b.innerHTML='<span class="spin"></span> Please wait';
       return account().then(function(ok){b.disabled=false;b.textContent='Continue';if(!ok)return;if(ok==='done')return;
@@ -491,11 +492,11 @@ window.BRIDGE_PRICING=PRICING;
   function submit(){
     $('h_case').value=CASE;
     var c={id:CASE,name:$('f_fn').value,g:Q.g,months:Q.months||PRICING.months,cash:Q.cash,newL:$('f_nln').value,oldL:$('f_oln').value,moveOut:$('f_mo').value,handover:$('f_ho').value,moveIn:$('f_mi').value,at:Date.now(),old:'',new:''};
-    store('bridgeCase',c);
+    if(!canSave()){go(S.ACCT);return err('Log in to submit. A case is only created inside your account.');}
     $('apNext').disabled=true;$('apNext').textContent='Submitting…';
-    var p=canSave()?saveDB('application',appData(S.CASE),true):Promise.resolve(false);
-    p.then(function(ok){$('caseSave').textContent=ok?'Submitted and saved to your account.':'Saved on this device only.';
-      $('apNext').disabled=false;renderCase(c);go(S.CASE);});
+    saveDB('application',appData(S.CASE),true).then(function(ok){$('apNext').disabled=false;$('apNext').textContent='Submit';
+      if(!ok)return err('Your application couldn\'t be submitted. Check your connection and try again.');
+      store('bridgeCase',c);$('caseSave').textContent='Submitted and saved to your account.';renderCase(c);go(S.CASE);});
   }
   function renderCase(c){
     $('caseId').textContent='Case '+c.id;
@@ -529,8 +530,7 @@ window.BRIDGE_PRICING=PRICING;
     if(ask){prefillUser();open(0);}}
 
   /* ---------- accounts (Supabase Auth) ---------- */
-  var AUTH={sb:null,user:null,on:false,demo:false,pending:null,mode:'signup'};
-  var local=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var AUTH={sb:null,user:null,on:false,pending:null,mode:'signup'};
   function token(){return AUTH.sb?AUTH.sb.auth.getSession().then(function(r){return r.data.session?r.data.session.access_token:null;}):Promise.resolve(null);}
   function authFetch(url,opts){opts=opts||{};return token().then(function(t){var h=Object.assign({},opts.headers||{});if(t)h.Authorization='Bearer '+t;return fetch(url,Object.assign({},opts,{headers:h}));});}
   window.bridgeAuthFetch=authFetch;
@@ -538,7 +538,7 @@ window.BRIDGE_PRICING=PRICING;
   function initials(u){var m=(u.user_metadata||{});var a=(m.first_name||u.email||'?')[0],b=(m.last_name||'')[0]||'';return (a+b).toUpperCase();}
   function header(){
     var u=AUTH.user;
-    $('loginLink').style.display=(AUTH.on||AUTH.demo)&&!u?'inline':'none';
+    $('loginLink').style.display=AUTH.on&&!u?'inline':'none';
     $('acct').hidden=!u;
     if(u){var md=u.user_metadata||{};$('acctAv').textContent=initials(u);$('acctNm').textContent=md.first_name||u.email.split('@')[0];
       $('amName').textContent=((md.first_name||'')+' '+(md.last_name||'')).trim()||u.email;$('amEmail').textContent=u.email;}
@@ -555,7 +555,6 @@ window.BRIDGE_PRICING=PRICING;
     $('u_pwL').textContent=m==='reset'?'New password':'Password';
     [].forEach.call($('auTabs').children,function(b){b.setAttribute('aria-selected',b.dataset.m===m);});
     $('auErr').textContent='';$('auMsg').hidden=true;$('auForm').hidden=false;
-    $('auDemo').hidden=!(AUTH.demo&&!AUTH.on);
   }
   function auOpen(m,why,then){auLast=document.activeElement;AUTH.pending=then||null;auMode(m,why);au.hidden=false;document.body.classList.add('lock');
     setTimeout(function(){var v=[].filter.call(au.querySelectorAll('#auForm input'),function(i){return i.offsetParent;});if(v[0])v[0].focus();},50);}
@@ -565,7 +564,6 @@ window.BRIDGE_PRICING=PRICING;
   au.addEventListener('keydown',function(e){if(e.key==='Escape')auClose();});
   [].forEach.call($('auTabs').children,function(b){b.addEventListener('click',function(){auMode(b.dataset.m);});});
   $('auForgot').addEventListener('click',function(e){e.preventDefault();auMode('forgot');});
-  $('auSkip').addEventListener('click',function(){var p=AUTH.pending;auClose();if(p)p();});
   function nice(m){m=String(m||'');
     if(/invalid login/i.test(m))return 'Email or password is wrong.';
     if(/already registered|already been registered/i.test(m))return 'There\'s already an account with this email. Choose "I already have one" and log in.';
@@ -647,7 +645,7 @@ window.BRIDGE_PRICING=PRICING;
   });
   $('myCase').addEventListener('click',function(e){e.preventDefault();amOpen(false);
     if(AUTH.user)return startApplication();
-    var c=store('bridgeCase');if(!c)return;renderCase(c);$('caseSave').textContent='Saved on this device.';open(S.CASE);});
+    auOpen('login','Log in to see your case.',startApplication);});
   /* "Get my offer": anyone can start; the account comes in step 3 */
   document.querySelectorAll('[data-apply]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();startApplication();});});
 
@@ -658,5 +656,5 @@ window.BRIDGE_PRICING=PRICING;
     AUTH.sb.auth.onAuthStateChange(function(ev,s){AUTH.user=s?s.user:null;header();
       if(ev==='PASSWORD_RECOVERY')auOpen('reset');});
     return AUTH.sb.auth.getSession().then(function(r){AUTH.user=r.data.session?r.data.session.user:null;header();});
-  }).catch(function(){AUTH.demo=local;header();}).then(restartIfAsked);
+  }).catch(function(){header();}).then(restartIfAsked);
 })();

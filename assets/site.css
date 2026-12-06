@@ -442,7 +442,6 @@ body.lock{overflow:hidden}
 .au-link{all:unset; cursor:pointer; font-size:13.5px; color:var(--navy); text-decoration:underline; text-underline-offset:3px}
 .au-err{min-height:0; margin:0}
 .au-msg{font-size:14.5px; line-height:1.55; padding:16px; border-radius:12px; background:#f4fbf7; border:1px solid rgba(28,107,74,.25); color:var(--ink)}
-.au-demo{font-size:13px; color:var(--muted); margin:18px 0 0; padding-top:16px; border-top:1px solid var(--rule)}
 #au.m-login .au-only-signup,#au.m-reset .au-only-signup,#au.m-reset .au-only-login,#au.m-reset .au-mail,#au.m-reset .au-tabs,#au.m-forgot .au-only-signup,#au.m-forgot .au-pw,#au.m-forgot .au-only-login,#au.m-signup .au-only-login{display:none!important}
 .ap-saved{font-size:12.5px; color:var(--ok); opacity:0; transition:opacity .3s}
 .ap-saved.on{opacity:1}

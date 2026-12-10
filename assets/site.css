@@ -742,3 +742,11 @@ select.sel:focus{outline:0; border-color:#3d8bff; box-shadow:0 1px 0#3d8bff}
 @media (max-width:860px){
   .gapsec2{padding:72px 0}
 }
+.ap:not(.locked) #viewAppRow{display:none}
+.ap.locked .ap-steps li{cursor:pointer}
+.ap.locked .ap-steps li:hover{color:#fff}
+.ap.locked .ap-s:not([data-s="8"]) button,.ap.locked .ap-s:not([data-s="8"]) .file label.bt2{display:none}
+.ap.locked .ap-s:not([data-s="8"]) input:not([type=checkbox]):not([type=radio]),.ap.locked .ap-s:not([data-s="8"]) select{background:var(--mist); color:var(--ink); opacity:1; -webkit-text-fill-color:var(--ink)}
+.ap.locked .ap-s .choice label:not(:has(input:checked)){opacity:.45}
+.lockn{margin-top:12px}
+.ap.locked .note:has(#bankAlt){display:none}

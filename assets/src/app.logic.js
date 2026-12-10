@@ -60,7 +60,7 @@ window.BRIDGE_PRICING=PRICING;
   var S={MOVE:0,ELIG:1,ACCT:2,ABOUT:3,FIN:4,FLATS:5,OFFER:6,SIGN:7,CASE:8};
   var LAST=S.CASE;
   var st={id:false,bank:false,phone:false,qes:false,score:null,old:'',new:''};
-  var CASE=null,Q=null,offerReq=null;
+  var CASE=null,Q=null,offerReq=null,LOCKED=false;
   function newCase(){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var k=0;k<6;k++)s+=a[Math.floor(Math.random()*a.length)];return 'BR-'+s;}
   function val(name){var el=form.elements[name];if(!el)return '';if(el.length&&!el.tagName){var c=[].filter.call(el,function(x){return x.checked;})[0];return c?c.value:'';}return el.type==='checkbox'?(el.checked?el.value:''):el.value;}
   function setVal(name,v){var el=form.elements[name];if(!el||v==null)return;
@@ -83,14 +83,15 @@ window.BRIDGE_PRICING=PRICING;
   function close(){ap.hidden=true;document.body.classList.remove('lock');if(last)last.focus();}
   function go(i){
     cur=i;secs.forEach(function(s,k){s.classList.toggle('on',k===i);});
-    lis.forEach(function(l,k){l.className=k<i?'done':(k===i?'now':'');});
-    $('apBar').style.width=(i/LAST*100)+'%';
-    $('apBack').hidden=(i===0||i>=S.CASE);
-    $('apNext').textContent=i===S.OFFER&&!Q?'Show my offer':i===S.SIGN?'Submit':(i===LAST?'Close':'Continue');
+    lis.forEach(function(l,k){l.className=k===i?'now':(k<i||LOCKED?'done':'');});
+    $('apBar').style.width=(LOCKED?100:i/LAST*100)+'%';
+    $('apBack').hidden=i===0||(i>=S.CASE&&!LOCKED);
+    $('apNext').textContent=LOCKED?(i===LAST?'Close':i===S.SIGN?'Back to your case':'Next'):i===S.OFFER&&!Q?'Show my offer':i===S.SIGN?'Submit':(i===LAST?'Close':'Continue');
+    if(LOCKED&&i===S.OFFER&&!Q)lockedOffer();
     $('apErr').textContent='';form.scrollTop=0;
     if(i===S.MOVE)rangeNow();
     if(i===S.ACCT)acctView();
-    if(i===S.FLATS)$('depNote').textContent='Old deposit: '+eur(+$('f_od').value||0)+({cash:', paid in cash',account:', held in a deposit account'}[val('old_deposit_form')]||'')+'. New deposit: '+eur(+$('f_nd').value||0)+'. You can change both in step 1.';
+    if(i===S.FLATS)$('depNote').textContent='Old deposit: '+eur(+$('f_od').value||0)+({cash:', paid in cash',account:', held in a deposit account'}[val('old_deposit_form')]||'')+'. New deposit: '+eur(+$('f_nd').value||0)+(LOCKED?'.':'. You can change both in step 1.');
     if(i===S.CASE)syncNew();
     var f=secs[i].querySelector('input:not([type=hidden]):not([type=radio]),select,button');if(f&&i!==LAST)setTimeout(function(){f.focus({preventScroll:true});form.scrollTop=0;},50);
   }
@@ -210,7 +211,7 @@ window.BRIDGE_PRICING=PRICING;
       if(!lg&&!r.data.session){err('We sent a confirmation link to '+em+'. Click it, then log in here.');return false;}
       AUTH.user=r.data.user||(r.data.session&&r.data.session.user);header();
       if(lg)return authFetch('/api/my-case').then(function(x){return x.ok?x.json():{};}).then(function(j){var row=j&&j.case;
-        if(row&&row.status==='submitted'){renderCase(caseFromRow(row));go(S.CASE);return 'done';}
+        if(row&&row.status==='submitted'){resume(row);renderCase(caseFromRow(row));lock();go(S.CASE);return 'done';}
         if(row){resume(row);}return true;}).catch(function(){return true;});
       return true;
     }).catch(function(x){err(nice(x&&x.message));return false;});
@@ -458,6 +459,28 @@ window.BRIDGE_PRICING=PRICING;
   function saveCase(){var d={case_id:CASE,old_landlord_status:$('h_old').value||null,new_landlord_status:$('h_new').value||null};
     saveDB('application',d);var c=store('bridgeCase');if(c){c.old=d.old_landlord_status;c.new=d.new_landlord_status;store('bridgeCase',c);renderCase(c);}}
 
+
+  /* ---------- after submitting: every step stays viewable, read-only ---------- */
+  function lock(){
+    if(LOCKED)return;LOCKED=true;ap.classList.add('locked');
+    secs.forEach(function(sec,k){if(k>=S.CASE)return;
+      [].forEach.call(sec.querySelectorAll('input,select,textarea,button'),function(el){el.disabled=true;});
+      var n=document.createElement('p');n.className='note lockn';n.textContent='Submitted. This step is locked: you can look, but not change it.';
+      var sub=sec.querySelector('.ap-sub')||sec.querySelector('h3');sub.parentNode.insertBefore(n,sub.nextSibling);});
+    ['consent_assignment','consent_withdrawal'].forEach(function(k){setVal(k,'yes');});
+    [['c_id','✓ Identity confirmed'],['c_qes','✓ Signed']].forEach(function(a){var e=$(a[0]).querySelector('.st');if(e)e.textContent=a[1];$(a[0]).classList.add('ok');});
+    lis.forEach(function(l,k){l.tabIndex=0;l.setAttribute('role','button');});
+  }
+  lis.forEach(function(l,k){
+    l.addEventListener('click',function(){if(LOCKED)go(k);});
+    l.addEventListener('keydown',function(e){if(LOCKED&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(k);}});
+  });
+  $('viewApp').addEventListener('click',function(){if(LOCKED)go(0);});
+  function lockedOffer(){
+    price(+$('f_od').value,+$('f_nd').value,{city:$('f_city').value,years:parseFloat($('f_yrs').value),profile:profile()}).then(function(q){
+      if(q.f==null||!LOCKED)return;Q=q;Q.cash=$('f_cash').checked;paint(+$('f_nd').value);$('offer').hidden=false;});
+  }
+
   /* ---------- Continue / Back ---------- */
   function appData(step){var d={};
     new FormData(form).forEach(function(v,k){if(typeof v==='string')d[k]=v;});
@@ -470,6 +493,7 @@ window.BRIDGE_PRICING=PRICING;
   function canSave(){return !!(AUTH.user&&AUTH.sb);}
   $('apNext').addEventListener('click',function(){
     if(cur===LAST)return close();
+    if(LOCKED)return go(cur+1);
     if(!check(cur))return;
     if(cur>S.ACCT&&!canSave()){go(S.ACCT);return err('Log in to continue. A case is only created and saved inside your account.');}
     if(cur===S.ACCT){
@@ -496,7 +520,7 @@ window.BRIDGE_PRICING=PRICING;
     $('apNext').disabled=true;$('apNext').textContent='Submitting…';
     saveDB('application',appData(S.CASE),true).then(function(ok){$('apNext').disabled=false;$('apNext').textContent='Submit';
       if(!ok)return err('Your application couldn\'t be submitted. Check your connection and try again.');
-      store('bridgeCase',c);$('caseSave').textContent='Submitted and saved to your account.';renderCase(c);go(S.CASE);});
+      store('bridgeCase',c);$('caseSave').textContent='Submitted and saved to your account.';renderCase(c);lock();go(S.CASE);});
   }
   function renderCase(c){
     $('caseId').textContent='Case '+c.id;
@@ -625,7 +649,7 @@ window.BRIDGE_PRICING=PRICING;
     if(!AUTH.user)return open(0);
     prefillUser();
     authFetch('/api/my-case').then(function(r){return r.ok?r.json():{};}).then(function(j){var row=j&&j.case;
-      if(row&&row.status==='submitted'){var c=caseFromRow(row);CASE=c.id;store('bridgeCase',c);renderCase(c);
+      if(row&&row.status==='submitted'){resume(row);var c=caseFromRow(row);CASE=c.id;store('bridgeCase',c);renderCase(c);lock();
         ['old','new'].forEach(function(k){if(c[k])landlord(k,c[k],row[k+'_landlord_email']||'your landlord');});
         $('caseSave').textContent='Saved to your account.';return open(S.CASE);}
       if(row){resume(row);prefillUser();return open(Math.min(Math.max(row.last_step||0,0),S.SIGN));}
